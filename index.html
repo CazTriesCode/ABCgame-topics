@@ -32,7 +32,7 @@ header{max-width:560px;width:100%;margin:0 auto;padding:6px 12px 0;position:rela
 .bk{position:relative;min-height:46px;border:0;border-radius:4px;padding:6px 20px;font-size:14.5px;font-weight:600;line-height:1.15;text-align:center;color:var(--i);background:linear-gradient(90deg,var(--b) 0 5px,#0000 5px calc(100% - 5px),var(--b) calc(100% - 5px)) 9px 0/calc(100% - 18px) 100% no-repeat,linear-gradient(#ffffff26,#0000 30%,#00000030),var(--c);box-shadow:0 2px 4px #0007;transition:filter .2s,opacity .2s,transform .2s}
 .bk[aria-pressed=false]{filter:grayscale(.85) brightness(.5);opacity:.75;transform:translateY(3px) scale(.97)}
 .case-foot .txt{white-space:nowrap;flex:none}
-.case-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 10px 12px;font-size:13px;color:var(--soft);border-bottom:11px solid #5c3a20}
+.case-foot{display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 10px 12px;font-size:13px;color:var(--soft);border-bottom:11px solid #5c3a20}
 .tab{display:flex;align-items:center;gap:7px;margin-left:22px;min-height:36px;padding:2px 14px 4px;border:0;border-radius:0 0 12px 12px;background:linear-gradient(#5c3a20,#6f4728);color:#f3dfc4;font-size:14px;font-weight:600;box-shadow:0 6px 10px #0008,inset 0 -1px 0 #9a6a40}
 .tab svg{width:11px;height:8px;transition:transform .3s}
 .tab[aria-expanded=true] svg{transform:rotate(180deg)}
@@ -94,6 +94,11 @@ h2{font-size:28px;line-height:1.15;margin:2px 0 12px}
 .glass{width:100%;display:grid;gap:14px;justify-items:center;padding:26px 18px 24px;border-radius:24px;background:#232a3d8f;-webkit-backdrop-filter:blur(7px) saturate(1.15);backdrop-filter:blur(7px) saturate(1.15);border:1px solid #d5def040;box-shadow:inset 0 1px 0 #ffffff38,inset 0 -1px 0 #0003,0 10px 24px #1a1f2e66}
 .glass .muted{margin:0}
 .card.top{transform:none;touch-action:none;cursor:grab;transition:transform .2s}
+.card.hint{animation:nudge 2s ease-in-out}
+@keyframes nudge{0%,100%{transform:none}22%{transform:translateX(-34px) rotate(-4deg)}46%{transform:none}70%{transform:translateX(34px) rotate(4deg)}}
+.card.hint .stamp.no{animation:st1 2s ease-in-out}.card.hint .stamp.yes{animation:st2 2s ease-in-out}
+@keyframes st1{0%,46%,100%{opacity:0}22%{opacity:1}}
+@keyframes st2{0%,46%,100%{opacity:0}70%{opacity:1}}
 .cat{font-size:13px;font-weight:600;color:var(--acc)}
 .card .cat{color:#f0c552}
 .topic{font-size:clamp(28px,8.4vw,36px);line-height:1.12}
@@ -105,7 +110,7 @@ h2{font-size:28px;line-height:1.15;margin:2px 0 12px}
 .card .stamp{position:absolute;top:50px;font-weight:600;font-size:19px;padding:4px 14px;border:3px solid;border-radius:12px;opacity:0;background:#1a1310dd;z-index:1}
 .stamp.no{right:20px;color:var(--no);transform:rotate(12deg)}
 .stamp.yes{left:20px;color:var(--ok);transform:rotate(-12deg)}
-.acts{display:flex;justify-content:center;align-items:center;gap:14px;margin:26px 0 4px}
+.acts{display:flex;justify-content:center;align-items:center;gap:14px;margin:26px 0 14px}
 #count{color:var(--soft);font-size:14px;margin:0}
 #bUndo{min-height:46px;padding:0 18px;font-size:14px;font-weight:600;border-radius:999px;background:var(--bg2);border:1px solid var(--line);color:var(--soft)}
 .swipehint{text-align:center;color:var(--soft);font-size:13px;margin:8px 0 12px}
@@ -232,7 +237,7 @@ nav i{font-style:normal;display:block;font-size:12px;font-weight:600;opacity:.8}
 </svg></div><div class="plank"></div>
 <div class="drop" id="drop">
 <div class="case" id="case"><div class="case-in"><div id="shelves"></div>
-<div class="case-foot"><span id="fnote"></span><button class="txt" data-a="allcats">Turn all on</button></div></div></div>
+<div class="case-foot"><button class="txt" data-a="allcats">Turn all on</button><button class="txt" data-a="nocats">Turn all off</button></div></div></div>
 <button class="tab" id="ftab" data-a="filters" aria-expanded="false" aria-controls="case">Filters<span id="fcount"></span><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 </div>
 </header>
@@ -244,8 +249,7 @@ nav i{font-style:normal;display:block;font-size:12px;font-weight:600;opacity:.8}
 <div class="pillows"><button class="pillow" id="bBin" data-a="bin">Bin</button><button class="pillow" id="bSave" data-a="save">Save</button></div>
 <div class="deck" id="deck"></div>
 </div>
-<div class="acts"><button id="bUndo" data-a="undo">Undo</button><p id="count"></p></div>
-<p class="swipehint">Swipe the duvet left to bin, right to save to favourites.</p>
+<div class="acts"><button id="bUndo" data-a="undo">Undo</button></div>
 </section>
 
 <section id="v-fav" hidden>
@@ -269,7 +273,6 @@ nav i{font-style:normal;display:block;font-size:12px;font-weight:600;opacity:.8}
 <h2>Binned</h2>
 <ul class="list" id="bins"></ul>
 <p class="muted" id="nobin">Nothing binned yet. Swipe left on a topic and it won't come up again.</p>
-<p class="muted" style="margin-top:26px">Everything is saved on this phone only.</p>
 </section>
 </main>
 
@@ -341,18 +344,20 @@ function renderDeck(){
   const d=deck(),el=$('deck');
   if(!d.length)el.innerHTML=`<div class="card top" style="touch-action:auto;cursor:default"><div class="glass"><p class="topic sm">That's every topic sorted</p><p class="muted">Add your own in Favourites, switch more shelves on in Filters, or bring some back from the Bin tab.</p></div></div>`;
   else el.innerHTML=d.slice(0,2).reverse().map((t,i,a)=>`<div class="card${i===a.length-1?' top':''}"><span class="stamp no">Bin</span><span class="stamp yes">Save</span><div class="glass"><div class="cat">${esc(catOf(t))}</div><p class="topic">${esc(t)}</p><div class="abc" aria-hidden="true"><span>A</span><span>B</span><span>C</span><span>…</span><span>Z</span></div></div></div>`).join('');
-  $('count').textContent=d.length?`${d.length} left to sort`:'';
   $('bBin').disabled=$('bSave').disabled=!d.length;$('bUndo').disabled=!undo.length;
   if(d.length)bind(el.querySelector('.top'));
 }
 function bind(c){
   let x0=0,y0=0,dx=0,drag=false;
   const st=(y,n)=>{c.querySelector('.yes').style.opacity=y;c.querySelector('.no').style.opacity=n};
-  c.onpointerdown=e=>{if(busy)return;drag=true;x0=e.clientX;y0=e.clientY;dx=0;try{c.setPointerCapture(e.pointerId)}catch(_){}c.style.transition='none'};
+  c.onpointerdown=e=>{if(busy)return;c.classList.remove('hint');drag=true;x0=e.clientX;y0=e.clientY;dx=0;try{c.setPointerCapture(e.pointerId)}catch(_){}c.style.transition='none'};
   c.onpointermove=e=>{if(!drag)return;dx=e.clientX-x0;const dy=e.clientY-y0;c.style.transform=`translate(${dx}px,${dy*.25}px) rotate(${dx/20}deg)`;st(Math.max(0,Math.min(1,dx/90)),Math.max(0,Math.min(1,-dx/90)))};
   c.onpointerup=c.onpointercancel=()=>{if(!drag)return;drag=false;c.style.transition='';if(Math.abs(dx)>90)fling(dx>0?'fav':'bin');else{c.style.transform='';st(0,0)}};
 }
+let swiped=false;
+function nudge(){const c=$('deck').querySelector('.card.top');if(swiped||fOpen||view!=='swipe'||!c||!deck().length||still.matches)return;c.classList.add('hint');setTimeout(()=>c.classList.remove('hint'),2050)}
 function fling(type){
+  swiped=true;
   const d=deck(),c=$('deck').querySelector('.top');if(!d.length||!c||busy)return;busy=true;
   const s=type==='fav'?1:-1;c.style.transition='transform .26s ease-out';c.style.transform=`translate(${s*130}vw,0) rotate(${s*24}deg)`;
   c.querySelector(type==='fav'?'.yes':'.no').style.opacity=1;
@@ -379,7 +384,6 @@ function renderFilters(){
   $('shelves').innerHTML=h;
   const on=cats.filter(c=>S.cats.includes(c)).length;
   $('fcount').textContent=on===cats.length?'':` · ${on} of ${cats.length}`;
-  $('fnote').textContent='Tap a book to switch its topics on or off.';
   if(view!=='swipe')fOpen=false;
   $('drop').hidden=view!=='swipe';$('case').classList.toggle('open',fOpen);$('scrim').hidden=!fOpen;$('ftab').setAttribute('aria-expanded',fOpen);
   for(const b of $('case').querySelectorAll('button'))b.tabIndex=fOpen?0:-1;
@@ -402,6 +406,7 @@ document.addEventListener('click',e=>{
   if(a==='tab'){view=b.dataset.v;fOpen=false;document.querySelector('main').scrollTop=0}
   else if(a==='filters')fOpen=!fOpen;
   else if(a==='allcats')S.cats=cats.slice();
+  else if(a==='nocats')S.cats=[];
   else if(a==='bin')return fling('bin');
   else if(a==='save')return fling('fav');
   else if(a==='undo'){const u=undo.pop();if(!u)return;S[u.type]=S[u.type].filter(t=>t!==u.t);order=[u.t,...order.filter(t=>t!==u.t)]}
@@ -443,6 +448,7 @@ document.addEventListener('visibilitychange',idle);
 cat.addEventListener('click',catAct);
 idle();
 render();
+setTimeout(nudge,900);setTimeout(nudge,9000);
 }
 </script>
 </body>
