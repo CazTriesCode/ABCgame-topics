@@ -2,102 +2,140 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>The ABC game</title>
-<meta name="claude:search" content="A random topic generator for the alphabet bedtime game, where two people pick a topic and take turns naming one thing for each letter from A to Z. Tap to draw a new topic, filter by category, bin bad topics and add your own. Dark night-sky look with a moon and stars, like a sleepy word game or category picker.">
+<meta name="claude:search" content="The ABC game is a topic picker for the alphabet game, where two people take turns naming one thing for each letter from A to Z. Swipe topic cards left to bin them or right to save them as favourites, like a dating app, then mark favourites as played and rate them out of five sleeps. Dark night-sky look with a moon and stars.">
+<meta name="theme-color" content="#17142b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ABC game">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#17142b;--bg2:#221d3d;--ink:#f4ecd2;--soft:#b9b1d6;--acc:#ff8fa3;--line:#3a3360}
+:root{color-scheme:dark;--bg:#17142b;--bg2:#221d3d;--bg3:#2c2650;--ink:#f4ecd2;--soft:#b9b1d6;--acc:#ff8fa3;--ok:#8fe0b0;--line:#3a3360}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
-h1,h2,.topic{font-family:"DM Serif Display",Georgia,serif;font-weight:400}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 60% at 80% 0%,#34295e 0%,var(--bg) 60%) fixed var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+h1,h2,.topic{font-family:"DM Serif Display",Georgia,serif;font-weight:400;margin:0}
 button,input{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.35;cursor:default}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#stars{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
+header{display:flex;align-items:center;gap:10px;padding:14px 18px 6px;max-width:560px;width:100%;margin:0 auto}
+header svg{width:30px;height:30px;flex:none}
+header h1{font-size:24px;line-height:1.05}
+main{flex:1;width:100%;max-width:560px;margin:0 auto;padding:8px 16px calc(84px + env(safe-area-inset-bottom));overflow-y:auto}
+h2{font-size:26px;line-height:1.1;margin:8px 0 12px}
+.muted{color:var(--soft);font-size:15px;margin:8px 0}
+/* swipe */
+#v-swipe{display:flex;flex-direction:column;height:100%}
+.deck{position:relative;flex:1;min-height:260px;max-height:460px;margin-top:6px}
+.card{position:absolute;inset:0;background:var(--bg2);border:1px solid var(--line);border-radius:28px;padding:26px 22px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:10px;box-shadow:0 18px 50px #0008;transform:scale(.95) translateY(12px);user-select:none;-webkit-user-select:none}
+.card.top{transform:none;touch-action:none;cursor:grab;transition:transform .2s}
+.cat{font-size:14px;font-weight:800;color:var(--acc)}
+.topic{font-size:clamp(32px,9vw,50px);line-height:1.05}
+.topic.sm{font-size:28px}
+.abc{display:flex;gap:4px;font-weight:800;font-size:13px;color:var(--soft);margin-top:4px}
+.abc span{width:20px;opacity:.5}.abc span:first-child{color:var(--acc);opacity:1}
+.stamp{position:absolute;top:22px;font-weight:800;font-size:20px;padding:4px 14px;border:3px solid;border-radius:12px;opacity:0}
+.stamp.no{right:22px;color:var(--acc);transform:rotate(12deg)}
+.stamp.yes{left:22px;color:var(--ok);transform:rotate(-12deg)}
+#count{text-align:center;color:var(--soft);font-size:14px;margin:12px 0 0;min-height:21px}
+.acts{display:flex;justify-content:center;align-items:center;gap:14px;margin:10px 0 4px}
+.acts button{border-radius:999px;border:2px solid;background:var(--bg2);font-weight:800;min-height:60px;padding:0 26px;font-size:17px}
+#bBin{color:var(--acc)}#bSave{color:var(--ok)}
+#bUndo{min-height:48px;padding:0 16px;font-size:14px;border:1px solid var(--line);color:var(--soft)}
+.swipehint{text-align:center;color:var(--soft);font-size:13px;margin:4px 0 0}
+/* lists */
+.list{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+.list li{background:var(--bg2);border-radius:16px;padding:10px 8px 10px 16px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.list li>div:first-child{flex:1 1 150px}
+.list b{display:block;font-weight:800;line-height:1.25}
+.list small{color:var(--soft);font-size:13px}
+.txt{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;font-weight:600;font-size:14px}
+.x{min-width:44px;min-height:44px;border:0;background:transparent;color:var(--soft);font-size:22px}
+.pri{min-height:50px;padding:0 22px;border-radius:999px;border:0;background:var(--acc);color:#2a1020;font-weight:800}
+.wide{width:100%}
+.zs{display:flex;flex:1 0 100%;align-items:center;gap:0;margin-top:2px}
+.z{width:42px;height:44px;border:0;background:transparent;font-size:22px;padding:0;filter:grayscale(1);opacity:.28}
+.z.on{filter:none;opacity:1}
+.pick{background:var(--bg3);border:1px solid var(--line);border-radius:20px;padding:18px;text-align:center;display:grid;gap:10px;justify-items:center;margin-top:12px}
+.add{display:flex;gap:8px;margin-top:14px}
+.add input{flex:1;min-height:48px;font-size:16px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg2)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg2);font-weight:600;font-size:15px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+/* nav */
+nav{position:fixed;left:0;right:0;bottom:0;background:#120f23f2;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);backdrop-filter:blur(8px)}
+nav div{display:flex;max-width:560px;margin:0 auto}
+nav button{flex:1;min-height:62px;border:0;background:transparent;color:var(--soft);font-weight:800;font-size:13.5px;line-height:1.2}
+nav button[aria-current=page]{color:var(--ink);box-shadow:inset 0 3px 0 var(--acc)}
+nav i{font-style:normal;display:block;font-size:12px;font-weight:600;opacity:.8}
+/* sheet */
+#sheet{position:fixed;inset:0;background:#0009;display:flex;align-items:flex-end;justify-content:center;z-index:5}
+#sheet>div{background:var(--bg2);border:1px solid var(--line);border-radius:26px 26px 0 0;padding:24px 20px calc(22px + env(safe-area-inset-bottom));width:100%;max-width:560px;text-align:center;display:grid;gap:12px;justify-items:center}
+#sheet .z{width:54px;height:56px;font-size:32px}
+#sheet .zs{justify-content:center;flex:none}
 </style>
 </head>
 <body>
-<style>
-.sky{position:relative;overflow:hidden;background:radial-gradient(120% 80% at 80% 0%,#34295e 0%,var(--bg) 60%);padding:28px 16px 36px}
-.sky svg.stars{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.wrap{max-width:720px;margin:0 auto;position:relative}
-header{display:flex;align-items:center;gap:14px}
-header h1{font-size:clamp(26px,6vw,38px);line-height:1.05;margin:0}
-header p{margin:2px 0 0;color:var(--soft);font-size:15px}
-.moon{flex:none;width:52px;height:52px}
-.card{margin-top:26px;background:var(--bg2);border:1px solid var(--line);border-radius:28px;padding:30px 22px 26px;text-align:center;cursor:pointer;min-height:280px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;box-shadow:0 20px 60px #0008}
-.cat{font-size:14px;font-weight:800;color:var(--acc);letter-spacing:.02em}
-.topic{font-size:clamp(34px,9vw,58px);line-height:1.05;margin:0;transition:opacity .25s,transform .25s}
-.topic.out{opacity:0;transform:translateY(8px)}
-.hint{color:var(--soft);font-size:15px;margin:0}
-.abc{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:6px;font-weight:800;font-size:13px;color:var(--soft)}
-.abc span{width:22px;text-align:center;opacity:.5}
-.abc span:first-child{color:var(--acc);opacity:1}
-.go{margin-top:18px;width:100%;min-height:60px;border:0;border-radius:999px;background:var(--acc);color:#2a1020;font-weight:800;font-size:19px;cursor:pointer}
-.go:active{transform:scale(.98)}
-.row{display:flex;gap:10px;margin-top:10px}
-.row button{flex:1;font-size:15px;padding:0 6px;min-height:48px;border-radius:999px;border:1px solid var(--line);background:transparent;cursor:pointer;font-weight:600}
-</style>
-<section class="sky">
-<svg class="stars" id="stars" aria-hidden="true"></svg>
-<div class="wrap">
+<svg id="stars" aria-hidden="true"></svg>
 <header>
-<svg class="moon" viewBox="0 0 52 52" aria-hidden="true"><path d="M34 6a20 20 0 1 0 12 30A17 17 0 0 1 34 6z" fill="#f4ecd2"/><circle cx="22" cy="24" r="3" fill="#e2d6ae"/><circle cx="29" cy="36" r="2" fill="#e2d6ae"/></svg>
-<div><h1>The ABC game</h1><p>Pick a topic, then take turns from A to Z.</p></div>
+<svg viewBox="0 0 52 52" aria-hidden="true"><path d="M34 6a20 20 0 1 0 12 30A17 17 0 0 1 34 6z" fill="#f4ecd2"/><circle cx="22" cy="24" r="3" fill="#e2d6ae"/><circle cx="29" cy="36" r="2" fill="#e2d6ae"/></svg>
+<h1>The ABC game</h1>
 </header>
-<div class="card" id="card" role="button" tabindex="0" aria-live="polite">
-<div class="cat" id="cat"></div>
-<p class="topic" id="topic">Tap for a topic</p>
-<p class="hint" id="hint">No repeats until you've seen them all.</p>
-<div class="abc" aria-hidden="true">
-<span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><span>F</span><span>…</span><span>Z</span>
-</div>
-</div>
-<button class="go" id="go">New topic</button>
-<div class="row"><button id="back">Previous</button><button id="fav">Save favourite</button><button id="bin">Bin it</button></div>
-</div>
+<main>
+<section id="v-swipe">
+<div class="deck" id="deck"></div>
+<p id="count"></p>
+<div class="acts"><button id="bBin" data-a="bin">Bin</button><button id="bUndo" data-a="undo">Undo</button><button id="bSave" data-a="save">Save</button></div>
+<p class="swipehint">Swipe left to bin, right to save to favourites.</p>
 </section>
 
-<style>
-.panel{max-width:720px;margin:0 auto;padding:26px 16px}
-.panel h2{font-size:26px;margin:0 0 12px;line-height:1.1}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chips button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg2);cursor:pointer;font-weight:600;font-size:15px}
-.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.add{display:flex;gap:8px;margin-top:6px}
-.add input{flex:1;min-height:48px;font-size:16px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg2)}
-.add button{min-height:48px;padding:0 20px;border-radius:999px;border:0;background:var(--acc);color:#2a1020;font-weight:800;cursor:pointer}
-.list{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:6px}
-.list li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 8px 8px 16px;background:var(--bg2);border-radius:14px}
-.list li button{min-width:44px;min-height:44px;border:0;background:transparent;color:var(--soft);cursor:pointer;font-size:20px}
-.muted{color:var(--soft);font-size:15px;margin:6px 0 0}
-hr{border:0;border-top:1px solid var(--line);margin:0}
-</style>
-<section class="panel">
+<section id="v-fav" hidden>
+<h2>Favourites</h2>
+<button class="pri wide" id="pick" data-a="pick">Pick one for tonight</button>
+<div id="tonight"></div>
+<ul class="list" id="favs"></ul>
+<p class="muted" id="nofav">Nothing saved yet. Swipe right on a topic to keep it here.</p>
+<form class="add" id="addf"><input id="addi" placeholder="Add your own topic" maxlength="80" aria-label="Add your own topic"><button class="pri">Add</button></form>
+</section>
+
+<section id="v-done" hidden>
+<h2>Played</h2>
+<div class="chips" id="sorts"><button data-a="sort" data-v="recent">Most recent</button><button data-a="sort" data-v="top">Top rated</button></div>
+<ul class="list" id="dones"></ul>
+<p class="muted" id="nodone">Mark a favourite as played and it moves here, ready to rate out of five sleeps.</p>
+</section>
+
+<section id="v-more" hidden>
 <h2>Categories</h2>
 <div class="chips" id="chips"></div>
-<p class="muted" id="left"></p>
-</section>
-<hr>
-<section class="panel">
-<h2>Favourites</h2>
-<ul class="list" id="favs"></ul>
-<p class="muted" id="nofav">Save the good ones so you can play them again.</p>
-</section>
-<hr>
-<section class="panel">
-<h2>Binned</h2>
+<p class="muted">Switch a category off to keep its topics out of the swipe pile.</p>
+<h2 style="margin-top:26px">Binned</h2>
 <ul class="list" id="bins"></ul>
-<p class="muted" id="nobin">Bin a bad topic and it won't come up again. You can bring it back from here.</p>
+<p class="muted" id="nobin">Nothing binned yet. Swipe left on a topic and it won't come up again.</p>
+<p class="muted" style="margin-top:26px">Everything is saved on this phone only.</p>
 </section>
-<hr>
-<section class="panel">
-<h2>Add your own</h2>
-<form class="add" id="addf"><input id="addi" placeholder="e.g. Things you'd find in a handbag" maxlength="80" aria-label="New topic"><button>Add</button></form>
-<ul class="list" id="mine"></ul>
-<p class="muted">Your added topics and favourites are kept on this phone only.</p>
-</section>
+</main>
+
+<nav><div>
+<button data-a="tab" data-v="swipe">Swipe<i id="n-swipe"></i></button>
+<button data-a="tab" data-v="fav">Favourites<i id="n-fav"></i></button>
+<button data-a="tab" data-v="done">Played<i id="n-done"></i></button>
+<button data-a="tab" data-v="more">More<i id="n-more"></i></button>
+</div></nav>
+
+<div id="sheet" hidden><div>
+<div class="cat">Played</div>
+<p class="topic sm" id="sheetT"></p>
+<p class="muted" style="margin:0">How many sleeps out of five?</p>
+<div class="zs" id="sheetZ"></div>
+<button class="txt" data-a="closesheet">Rate later</button>
+</div></div>
 
 <script>
 {
@@ -113,31 +151,106 @@ const T={
 "Silly & tricky":"Things you'd take to a desert island|Things in a haunted house|Things at a car boot sale|Things that are annoying|Things that are scary|Things that are overrated|Things that are cosy|Things that are magic|Things you can do in bed|Things that could be a dog's name|Things you'd buy with a million pounds|Things that break easily|Things that make a noise|Things that come in a box|Reasons to be late",
 "Words & brain":"Verbs|Adjectives|Words to describe a person|Long words|Body parts|Clothes and accessories|Things in science|Things in history|Inventions|Things you learn at school|Things you can count|Things you can share|Things that are wet|Things that are old-fashioned|Things you need a ticket for|Things you can hear at night",
 };
-const cats=Object.keys(T);
-const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
-const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-let mine=load('azMine',[]),favs=load('azFav',[]),seen=load('azSeen',[]),on=load('azCats',cats.concat('Your own')),bin=load('azBin',[]);
-const hist=[];let pos=-1;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function pool(){const p=[];for(const c of cats)if(on.includes(c))for(const t of T[c].split('|'))p.push({c,t});if(on.includes('Your own'))for(const t of mine)p.push({c:'Your own',t});return p.filter(x=>!bin.includes(x.t))}
-function left(){const p=pool();const n=p.filter(x=>!seen.includes(x.t)).length;$('left').textContent=p.length?`${n} of ${p.length} topics left before repeats.`:'Pick at least one category.'}
-function show(x){const el=$('topic');el.classList.add('out');setTimeout(()=>{el.textContent=x.t;$('cat').textContent=x.c;el.classList.remove('out')},180);$('hint').textContent='Tap the card for another';$('fav').textContent=favs.includes(x.t)?'Saved ♥':'Save favourite'}
-function next(){let p=pool();if(!p.length){$('topic').textContent='Pick a category';return}let fresh=p.filter(x=>!seen.includes(x.t));if(!fresh.length){seen=seen.filter(t=>!p.some(x=>x.t===t));fresh=p}
-const cur=hist[pos];if(fresh.length>1&&cur)fresh=fresh.filter(x=>x.t!==cur.t);const x=fresh[Math.floor(Math.random()*fresh.length)];seen.push(x.t);save('azSeen',seen);hist.splice(pos+1);hist.push(x);pos=hist.length-1;show(x);left()}
-function chips(){$('chips').innerHTML=['All'].concat(cats,'Your own').map(c=>`<button aria-pressed="${c==='All'?on.length===cats.length+1:on.includes(c)}" data-c="${esc(c)}">${esc(c)}</button>`).join('');left()}
-function lists(){$('favs').innerHTML=favs.map((t,i)=>`<li><span>${esc(t)}</span><button data-f="${i}" aria-label="Remove">×</button></li>`).join('');$('nofav').style.display=favs.length?'none':'';$('bins').innerHTML=bin.map((t,i)=>`<li><span>${esc(t)}</span><button data-b="${i}" aria-label="Bring back">↩</button></li>`).join('');$('nobin').style.display=bin.length?'none':'';$('mine').innerHTML=mine.map((t,i)=>`<li><span>${esc(t)}</span><button data-m="${i}" aria-label="Delete">×</button></li>`).join('')}
-$('go').onclick=next;$('card').onclick=next;$('card').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();next()}};
-$('back').onclick=()=>{if(pos>0){pos--;show(hist[pos])}};
-$('fav').onclick=()=>{const x=hist[pos];if(!x)return;favs=favs.includes(x.t)?favs.filter(t=>t!==x.t):favs.concat(x.t);save('azFav',favs);lists();show(x)};
-$('bin').onclick=()=>{const x=hist[pos];if(!x||bin.includes(x.t))return;bin.push(x.t);save('azBin',bin);hist.splice(pos,1);pos=hist.length-1;lists();next()};
-$('bins').onclick=e=>{const i=e.target.dataset?.b;if(i==null)return;bin.splice(+i,1);save('azBin',bin);lists();left()};
-$('chips').onclick=e=>{const c=e.target.dataset?.c;if(!c)return;const all=cats.concat('Your own');if(c==='All')on=on.length===all.length?[]:all;else on=on.includes(c)?on.filter(x=>x!==c):on.concat(c);save('azCats',on);chips()};
-$('favs').onclick=e=>{const i=e.target.dataset?.f;if(i==null)return;favs.splice(+i,1);save('azFav',favs);lists()};
-$('mine').onclick=e=>{const i=e.target.dataset?.m;if(i==null)return;mine.splice(+i,1);save('azMine',mine);lists();left()};
-$('addf').onsubmit=e=>{e.preventDefault();const v=$('addi').value.trim();if(!v)return;mine.push(v);save('azMine',mine);$('addi').value='';if(!on.includes('Your own')){on.push('Your own');save('azCats',on);chips()}lists();left()};
-const s=$('stars');let h='';for(let i=0;i<60;i++){const x=(i*37.3%100).toFixed(1),y=(i*53.7%100).toFixed(1),r=(i%5===0?1.6:.8);h+=`<circle cx="${x}%" cy="${y}%" r="${r}" fill="#f4ecd2" opacity="${(.25+(i%4)*.15).toFixed(2)}"/>`}s.innerHTML=h;
-chips();lists();
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const OWN='Your own',cats=Object.keys(T),catMap={};
+let order=[];
+for(const c of cats)for(const t of T[c].split('|')){catMap[t]=c;order.push(t)}
+for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+const catOf=t=>catMap[t]||OWN;
+
+// state: one object, so it can later be synced between phones
+let S=load('abcState',null);
+if(!S){ // carry over anything saved by the earlier version
+  S={fav:load('azFav',[]),bin:load('azBin',[]),done:[],cats:load('azCats',null)};
+  for(const t of load('azMine',[]))if(!S.fav.includes(t)&&!S.bin.includes(t))S.fav.push(t);
+}
+for(const k of ['fav','bin','done'])if(!Array.isArray(S[k]))S[k]=[];
+if(!Array.isArray(S.cats))S.cats=cats.slice();
+const persist=()=>save('abcState',S);
+
+let view='swipe',undo=[],busy=false,tonight=null,sheetT=null,sort='recent';
+const isDone=t=>S.done.some(d=>d.t===t);
+const deck=()=>order.filter(t=>S.cats.includes(catMap[t])&&!S.bin.includes(t)&&!S.fav.includes(t)&&!isDone(t));
+const today=()=>{const n=new Date(),p=x=>String(x).padStart(2,'0');return `${n.getFullYear()}-${p(n.getMonth()+1)}-${p(n.getDate())}`};
+const fmt=d=>{const [y,m,dd]=String(d).split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString('en-GB',{day:'numeric',month:'short'})};
+const zs=(i,r,a='rate')=>[1,2,3,4,5].map(n=>`<button class="z${n<=r?' on':''}" data-a="${a}" data-i="${i}" data-r="${n}" aria-label="${n} sleep${n>1?'s':''}">💤</button>`).join('');
+
+function renderDeck(){
+  const d=deck(),el=$('deck');
+  if(!d.length)el.innerHTML=`<div class="card top" style="touch-action:auto;cursor:default"><p class="topic sm">That's every topic sorted</p><p class="muted">Add your own in Favourites, or bring some back from the bin in More.</p></div>`;
+  else el.innerHTML=d.slice(0,2).reverse().map((t,i,a)=>`<div class="card${i===a.length-1?' top':''}"><span class="stamp no">Bin</span><span class="stamp yes">Save</span><div class="cat">${esc(catOf(t))}</div><p class="topic">${esc(t)}</p><div class="abc" aria-hidden="true"><span>A</span><span>B</span><span>C</span><span>…</span><span>Z</span></div></div>`).join('');
+  $('count').textContent=d.length?`${d.length} left to sort`:'';
+  $('bBin').disabled=$('bSave').disabled=!d.length;$('bUndo').disabled=!undo.length;
+  if(d.length)bind(el.querySelector('.top'));
+}
+function bind(c){
+  let x0=0,y0=0,dx=0,drag=false;
+  const st=(y,n)=>{c.querySelector('.yes').style.opacity=y;c.querySelector('.no').style.opacity=n};
+  c.onpointerdown=e=>{if(busy)return;drag=true;x0=e.clientX;y0=e.clientY;dx=0;try{c.setPointerCapture(e.pointerId)}catch(_){}c.style.transition='none'};
+  c.onpointermove=e=>{if(!drag)return;dx=e.clientX-x0;const dy=e.clientY-y0;c.style.transform=`translate(${dx}px,${dy*.25}px) rotate(${dx/20}deg)`;st(Math.max(0,Math.min(1,dx/90)),Math.max(0,Math.min(1,-dx/90)))};
+  c.onpointerup=c.onpointercancel=()=>{if(!drag)return;drag=false;c.style.transition='';if(Math.abs(dx)>90)fling(dx>0?'fav':'bin');else{c.style.transform='';st(0,0)}};
+}
+function fling(type){
+  const d=deck(),c=$('deck').querySelector('.top');if(!d.length||!c||busy)return;busy=true;
+  const s=type==='fav'?1:-1;c.style.transition='transform .26s ease-out';c.style.transform=`translate(${s*130}vw,0) rotate(${s*24}deg)`;
+  c.querySelector(type==='fav'?'.yes':'.no').style.opacity=1;
+  setTimeout(()=>{const t=d[0];S[type].unshift(t);undo.push({t,type});persist();busy=false;render()},240);
+}
+function renderFav(){
+  const ti=S.fav.indexOf(tonight);
+  $('tonight').innerHTML=ti<0?'':`<div class="pick"><div class="cat">Tonight's topic</div><p class="topic sm">${esc(tonight)}</p><button class="pri" data-a="played" data-i="${ti}">Mark as played</button></div>`;
+  $('favs').innerHTML=S.fav.map((t,i)=>`<li><div><b>${esc(t)}</b><small>${esc(catOf(t))}</small></div><button class="txt" data-a="played" data-i="${i}">Played</button><button class="x" data-a="unfav" data-i="${i}" aria-label="Remove from favourites">×</button></li>`).join('');
+  $('nofav').hidden=!!S.fav.length;$('pick').hidden=!S.fav.length;
+}
+function renderDone(){
+  let rows=S.done.map((d,i)=>({d,i}));
+  if(sort==='top')rows.sort((a,b)=>(b.d.r||0)-(a.d.r||0));
+  $('dones').innerHTML=rows.map(({d,i})=>`<li><div><b>${esc(d.t)}</b><small>${esc(fmt(d.d))}${d.n>1?` · played ${d.n} times`:''}</small></div><button class="txt" data-a="again" data-i="${i}">Play again</button><button class="x" data-a="undone" data-i="${i}" aria-label="Remove from played">×</button><div class="zs">${zs(i,d.r||0)}</div></li>`).join('');
+  $('nodone').hidden=!!S.done.length;$('sorts').hidden=S.done.length<2;
+  for(const b of $('sorts').children)b.setAttribute('aria-pressed',b.dataset.v===sort);
+}
+function renderMore(){
+  $('chips').innerHTML=cats.map((c,i)=>`<button data-a="cat" data-i="${i}" aria-pressed="${S.cats.includes(c)}">${esc(c)}</button>`).join('');
+  $('bins').innerHTML=S.bin.map((t,i)=>`<li><div><b>${esc(t)}</b><small>${esc(catOf(t))}</small></div><button class="txt" data-a="restore" data-i="${i}">Bring back</button></li>`).join('');
+  $('nobin').hidden=!!S.bin.length;
+}
+function render(){
+  renderDeck();renderFav();renderDone();renderMore();
+  for(const v of ['swipe','fav','done','more'])$('v-'+v).hidden=v!==view;
+  for(const b of document.querySelectorAll('nav button'))b.dataset.v===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
+  $('n-swipe').textContent=deck().length;$('n-fav').textContent=S.fav.length;$('n-done').textContent=S.done.length;$('n-more').textContent=S.bin.length?S.bin.length+' binned':' ';
+}
+function openSheet(t){sheetT=t;const i=S.done.findIndex(d=>d.t===t);$('sheetT').textContent=t;$('sheetZ').innerHTML=zs(i,S.done[i]?.r||0,'sheetrate');$('sheet').hidden=false}
+
+document.addEventListener('click',e=>{
+  if(e.target.id==='sheet'){$('sheet').hidden=true;return}
+  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,i=+b.dataset.i;
+  if(a==='tab'){view=b.dataset.v;document.querySelector('main').scrollTop=0}
+  else if(a==='bin')return fling('bin');
+  else if(a==='save')return fling('fav');
+  else if(a==='undo'){const u=undo.pop();if(!u)return;S[u.type]=S[u.type].filter(t=>t!==u.t);order=[u.t,...order.filter(t=>t!==u.t)]}
+  else if(a==='pick'){const p=S.fav.filter(t=>t!==tonight);tonight=(p.length?p:S.fav)[Math.floor(Math.random()*(p.length||S.fav.length))]}
+  else if(a==='played'){const t=S.fav[i];if(t==null)return;S.fav.splice(i,1);const k=S.done.findIndex(d=>d.t===t);let d;if(k>=0){d=S.done.splice(k,1)[0];d.d=today();d.n=(d.n||1)+1}else d={t,r:0,d:today(),n:1};S.done.unshift(d);if(tonight===t)tonight=null;persist();render();return openSheet(t)}
+  else if(a==='unfav')S.fav.splice(i,1);
+  else if(a==='rate'){if(S.done[i])S.done[i].r=+b.dataset.r}
+  else if(a==='sheetrate'){if(S.done[i])S.done[i].r=+b.dataset.r;$('sheet').hidden=true}
+  else if(a==='closesheet')$('sheet').hidden=true;
+  else if(a==='again'){const t=S.done[i]?.t;if(t&&!S.fav.includes(t))S.fav.unshift(t);view='fav'}
+  else if(a==='undone')S.done.splice(i,1);
+  else if(a==='restore')S.bin.splice(i,1);
+  else if(a==='cat'){const c=cats[i];S.cats=S.cats.includes(c)?S.cats.filter(x=>x!==c):S.cats.concat(c)}
+  else if(a==='sort')sort=b.dataset.v;
+  persist();render();
+});
+$('addf').addEventListener('submit',e=>{e.preventDefault();const v=$('addi').value.trim();if(!v)return;$('addi').value='';if(!S.fav.includes(v)){S.bin=S.bin.filter(t=>t!==v);S.fav.unshift(v)}persist();render()});
+document.addEventListener('keydown',e=>{if(view!=='swipe'||e.target.tagName==='INPUT')return;if(e.key==='ArrowLeft')fling('bin');if(e.key==='ArrowRight')fling('fav')});
+
+let h='';for(let i=0;i<70;i++)h+=`<circle cx="${(i*37.3%100).toFixed(1)}%" cy="${(i*53.7%100).toFixed(1)}%" r="${i%5===0?1.6:.8}" fill="#f4ecd2" opacity="${(.2+(i%4)*.13).toFixed(2)}"/>`;
+$('stars').innerHTML=h;
+render();
 }
 </script>
 </body>
