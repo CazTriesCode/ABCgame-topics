@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>The ABC game</title>
-<meta name="claude:search" content="The ABC game is a topic picker for the alphabet game, where two people take turns naming one thing for each letter from A to Z. Swipe topic cards left to bin them or right to save them as favourites, like a dating app, then mark favourites as played and rate them out of five sleeps. It also keeps a running score of who fell asleep first. Warm, dim, cosy night-time look in browns and ginger, with a sleeping fluffy ginger cat curled up beside a knitted pumpkin.">
+<meta name="claude:search" content="The ABC game is a topic picker for the alphabet game, where two people take turns naming one thing for each letter from A to Z. Swipe topic cards left to bin them or right to save them as favourites, like a dating app, then mark favourites as played and rate them out of five sleeps. It also keeps a running score of who fell asleep first. Warm, dim, cosy night-time look in browns and ginger, with a fluffy ginger cat asleep on a wooden shelf beside a knitted pumpkin; leave it alone for a while and the cat gets up, stretches, turns a circle and flops back to sleep.">
 <meta name="theme-color" content="#1a1310">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -23,16 +23,32 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 button:disabled{opacity:.35;cursor:default}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-header{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:10px 18px 0;max-width:560px;width:100%;margin:0 auto;position:relative;z-index:2;pointer-events:none}
-header h1{font-size:27px;line-height:1.05;padding-bottom:12px}
-.cat-art{width:168px;flex:none;margin:0 2px -9px 0;display:block;overflow:visible}
+header{max-width:560px;width:100%;margin:0 auto;padding:6px 12px 0;position:relative;z-index:2}
+.shelf{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;padding:0 8px 0 10px}
+header h1{font-size:clamp(26px,8vw,32px);line-height:1;padding-bottom:7px;white-space:nowrap}
+header h1 small{display:block;font-size:.55em;color:var(--soft);font-weight:500;margin-bottom:2px}
+.plank{height:13px;border-radius:4px;background:repeating-linear-gradient(90deg,#0000 0 46px,#0002 46px 47px),linear-gradient(#8f603a,#6b4426 55%,#4b2f1a);box-shadow:0 9px 14px #0009,inset 0 1px 0 #b98455}
+.cat-art{width:min(200px,54vw);flex:none;display:block;overflow:visible;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pose{opacity:0;transition:opacity .14s}
+.cat-art[data-p=sleep] #p-sleep,.cat-art[data-p=stand] #p-stand,.cat-art[data-p=stretch] #p-stretch{opacity:1}
+.cat-art:not([data-p=sleep]) .zz{display:none}
+.flip{transform-box:fill-box;transform-origin:center;transition:transform .22s}
+.cat-art[data-f="1"] .flip{transform:scaleX(-1)}
+.cat-art[data-p=stand] .bob{animation:bob .42s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-3px)}}
+#p-stretch{transform-box:fill-box;transform-origin:100% 100%}
+.cat-art[data-p=stretch] #p-stretch{animation:str 1.7s ease-in-out}
+@keyframes str{0%{transform:scaleX(.94)}45%,70%{transform:scaleX(1.05)}100%{transform:scaleX(1)}}
+#p-sleep{transform-box:fill-box;transform-origin:50% 100%}
+.cat-art.flop #p-sleep{animation:flop .6s ease-out}
+@keyframes flop{0%{transform:scaleY(1.25) scaleX(.92)}45%{transform:scaleY(.82) scaleX(1.06)}75%{transform:scaleY(1.05)}100%{transform:none}}
 .zz{animation:zz 4.5s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
 .zz.b{animation-delay:1.5s}.zz.c{animation-delay:3s}
 @keyframes zz{0%{opacity:0;transform:translate(0,6px) scale(.8)}35%{opacity:.9}100%{opacity:0;transform:translate(8px,-12px) scale(1.1)}}
 .breath{animation:br 4.5s ease-in-out infinite;transform-origin:50% 100%;transform-box:fill-box}
 @keyframes br{50%{transform:scaleY(1.035)}}
-main{flex:1;width:100%;max-width:560px;margin:0 auto;padding:0 16px calc(84px + env(safe-area-inset-bottom));overflow-y:auto}
-h2{font-size:25px;line-height:1.1;margin:14px 0 12px}
+main{flex:1;width:100%;max-width:560px;margin:0 auto;padding:16px 16px calc(84px + env(safe-area-inset-bottom));overflow-y:auto}
+h2{font-size:25px;line-height:1.1;margin:2px 0 12px}
 .muted{color:var(--soft);font-size:15px;margin:8px 0}
 #v-swipe{display:flex;flex-direction:column;height:100%}
 .deck{position:relative;flex:1;min-height:250px;max-height:450px}
@@ -96,11 +112,12 @@ nav i{font-style:normal;display:block;font-size:12px;font-weight:600;opacity:.8}
 </style>
 </head>
 <body>
-<header><h1>The ABC game</h1>
-<svg class="cat-art" viewBox="0 0 240 112" aria-hidden="true">
+<header><div class="shelf"><h1><small>The</small>ABC game</h1>
+<svg class="cat-art" id="cat" data-p="sleep" viewBox="0 -12 240 121" role="img" aria-label="A ginger cat asleep on the shelf">
 <g class="zz a" fill="none" stroke="#f2c26b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M92 26h9l-9 10h9"/></g>
 <g class="zz b" fill="none" stroke="#f2c26b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M108 12h7l-7 8h7"/></g>
 <g class="zz c" fill="none" stroke="#f2c26b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M122 2h5l-5 6h5"/></g>
+<g class="pose" id="p-sleep">
 <g class="breath">
 <path d="M66 106C52 78 78 44 132 42c8-5 14-3 18 1 9-4 16-1 20 4 9-2 16 2 19 8 9 0 15 6 16 13 8 3 12 10 11 17 6 5 6 13 2 21z" fill="#d4853a"/>
 <path d="M150 50q6 14 2 30M172 58q6 12 3 26M192 70q4 9 2 18M128 50q4 10 2 22" fill="none" stroke="#bb6f2b" stroke-width="3" stroke-linecap="round" opacity=".7"/>
@@ -117,13 +134,52 @@ nav i{font-style:normal;display:block;font-size:12px;font-weight:600;opacity:.8}
 <path d="M80 91h8l-4 5z" fill="#e29a8c"/>
 <path d="M84 96q-4 5-9 2M84 96q4 5 9 2" fill="none" stroke="#6b3d18" stroke-width="1.6" stroke-linecap="round"/>
 <path d="M60 94l-22-3M60 98l-22 4M108 94l22-3M108 98l22 4" stroke="#f6e3c4" stroke-width="1.1" stroke-linecap="round" opacity=".8"/>
+</g>
+<g class="pose" id="p-stand"><g class="flip"><g class="bob">
+<path d="M196 60C214 52 224 30 216 6" fill="none" stroke="#e6a55c" stroke-width="19" stroke-linecap="round"/>
+<path d="M217 14q2-5-1-9" fill="none" stroke="#f3d3a0" stroke-width="17" stroke-linecap="round"/>
+<rect x="170" y="70" width="14" height="38" rx="7" fill="#c97c34"/><rect x="104" y="70" width="14" height="38" rx="7" fill="#c97c34"/>
+<ellipse cx="146" cy="64" rx="56" ry="27" fill="#d4853a"/>
+<path d="M130 42q7 16 2 36M152 40q7 18 3 40M174 44q6 14 3 32" fill="none" stroke="#bb6f2b" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+<ellipse cx="102" cy="70" rx="22" ry="24" fill="#df9446"/>
+<rect x="184" y="72" width="14" height="36" rx="7" fill="#df9446"/><rect x="90" y="72" width="14" height="36" rx="7" fill="#df9446"/>
+<ellipse cx="191" cy="105" rx="9" ry="4.5" fill="#f3d3a0"/><ellipse cx="96" cy="105" rx="9" ry="4.5" fill="#f3d3a0"/>
+<g transform="translate(-6,-4)"><path d="M52 30l4-24 20 14z" fill="#d4853a"/><path d="M57 26l2-13 11 8z" fill="#e7a796"/><path d="M98 22l14-18 8 26z" fill="#d4853a"/><path d="M101 22l9-11 5 15z" fill="#e7a796"/>
+<ellipse cx="84" cy="46" rx="33" ry="25" fill="#df9446"/>
+<path d="M54 52q-8 8-4 14l14-4zM114 52q8 8 4 14l-14-4z" fill="#e6a55c"/>
+<path d="M76 25v8M84 23v10M92 25v8" stroke="#bb6f2b" stroke-width="2.6" stroke-linecap="round"/>
+<ellipse cx="70" cy="46" rx="4" ry="4.6" fill="#4a2a10"/><ellipse cx="98" cy="46" rx="4" ry="4.6" fill="#4a2a10"/>
+<path d="M63 43q7-4 14 0M91 43q7-4 14 0" fill="none" stroke="#df9446" stroke-width="5" stroke-linecap="round"/>
+<path d="M80 55h8l-4 5z" fill="#e29a8c"/>
+<path d="M84 60q-4 5-9 2M84 60q4 5 9 2" fill="none" stroke="#6b3d18" stroke-width="1.6" stroke-linecap="round"/>
+<path d="M60 58l-22-3M60 62l-22 4M108 58l22-3M108 62l22 4" stroke="#f6e3c4" stroke-width="1.1" stroke-linecap="round" opacity=".8"/>
+</g></g></g></g>
+<g class="pose" id="p-stretch">
+<path d="M196 44C212 36 220 18 208 2" fill="none" stroke="#e6a55c" stroke-width="19" stroke-linecap="round"/>
+<path d="M211 8q-1-4-4-7" fill="none" stroke="#f3d3a0" stroke-width="17" stroke-linecap="round"/>
+<rect x="170" y="56" width="14" height="52" rx="7" fill="#c97c34"/>
+<ellipse cx="146" cy="66" rx="58" ry="25" transform="rotate(-20 146 66)" fill="#d4853a"/>
+<path d="M134 52q8 14 5 32M156 42q8 16 6 34M176 36q6 12 4 28" fill="none" stroke="#bb6f2b" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+<rect x="184" y="56" width="14" height="52" rx="7" fill="#df9446"/><ellipse cx="191" cy="105" rx="9" ry="4.5" fill="#f3d3a0"/>
+<path d="M112 90L62 101" fill="none" stroke="#c97c34" stroke-width="14" stroke-linecap="round"/>
+<path d="M108 96L58 104" fill="none" stroke="#df9446" stroke-width="14" stroke-linecap="round"/>
+<ellipse cx="57" cy="104" rx="8" ry="4.5" fill="#f3d3a0"/>
+<g transform="translate(4,30) rotate(-8 84 46)"><path d="M52 30l4-24 20 14z" fill="#d4853a"/><path d="M57 26l2-13 11 8z" fill="#e7a796"/><path d="M98 22l14-18 8 26z" fill="#d4853a"/><path d="M101 22l9-11 5 15z" fill="#e7a796"/>
+<ellipse cx="84" cy="46" rx="33" ry="25" fill="#df9446"/>
+<path d="M76 25v8M84 23v10M92 25v8" stroke="#bb6f2b" stroke-width="2.6" stroke-linecap="round"/>
+<path d="M62 44q7-6 14 0M92 44q7-6 14 0" fill="none" stroke="#6b3d18" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M80 52h8l-4 5z" fill="#e29a8c"/>
+<ellipse cx="84" cy="63" rx="6" ry="7" fill="#8a3b34"/><ellipse cx="84" cy="66" rx="3.6" ry="3.4" fill="#e29a8c"/>
+<path d="M60 56l-22-5M60 60l-22 2M108 56l22-5M108 60l22 2" stroke="#f6e3c4" stroke-width="1.1" stroke-linecap="round" opacity=".8"/>
+</g></g>
 <g>
 <ellipse cx="26" cy="90" rx="24" ry="18" fill="#ef6f2a"/>
 <path d="M26 72c-9 4-12 28 0 36M26 72c9 4 12 28 0 36M14 76c-9 8-9 22-1 30M38 76c9 8 9 22 1 30" fill="none" stroke="#d4571a" stroke-width="2" stroke-linecap="round"/>
 <path d="M22 74q2-9 8-10 3 5-1 10z" fill="#8a9a3c"/>
 </g>
-</svg>
+</svg></div><div class="plank"></div>
 </header>
+
 <main>
 <section id="v-swipe">
 <div class="deck" id="deck"></div>
@@ -295,6 +351,28 @@ document.addEventListener('click',e=>{
 $('addf').addEventListener('submit',e=>{e.preventDefault();const v=$('addi').value.trim();if(!v)return;$('addi').value='';if(!S.fav.includes(v)){S.bin=S.bin.filter(t=>t!==v);S.fav.unshift(v)}persist();render()});
 document.addEventListener('keydown',e=>{if(view!=='swipe'||e.target.tagName==='INPUT')return;if(e.key==='ArrowLeft')fling('bin');if(e.key==='ArrowRight')fling('fav')});
 
+// the cat: after 30 seconds of nothing, it gets up, stretches, turns a circle and flops back down
+const cat=$('cat'),still=matchMedia('(prefers-reduced-motion:reduce)');
+let idleT=0,acting=false;
+function catAct(){
+  if(acting||still.matches||document.hidden)return;acting=true;
+  const at=(ms,f)=>setTimeout(f,ms),p=v=>cat.dataset.p=v,f=v=>cat.dataset.f=v;
+  p('stand');
+  at(700,()=>p('stretch'));
+  at(2400,()=>p('stand'));
+  at(3000,()=>f(1));
+  at(3900,()=>f(0));
+  at(4800,()=>f(1));
+  at(5500,()=>f(0));
+  at(6200,()=>{p('sleep');cat.classList.add('flop')});
+  at(6900,()=>{cat.classList.remove('flop');acting=false;idle()});
+}
+function idle(){clearTimeout(idleT);idleT=setTimeout(catAct,30000)}
+for(const ev of ['pointerdown','keydown','touchstart'])addEventListener(ev,idle,{passive:true});
+document.querySelector('main').addEventListener('scroll',idle,{passive:true});
+document.addEventListener('visibilitychange',idle);
+cat.addEventListener('click',catAct);
+idle();
 render();
 }
 </script>
