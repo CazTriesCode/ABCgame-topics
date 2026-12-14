@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>The ABC game</title>
-<meta name="claude:search" content="The ABC game is a topic picker for the alphabet game, where two people take turns naming one thing for each letter from A to Z. Swipe topic cards left to bin them or right to save them as favourites, like a dating app, then mark favourites as played and rate them out of five sleeps. It also keeps a running score of who fell asleep first. Warm, dim, cosy night-time look in browns and ginger, with a fluffy ginger cat asleep on a wooden shelf beside a knitted pumpkin and two books; leave it alone for a while and the cat gets up, stretches, turns a circle and flops back to sleep.">
+<meta name="claude:search" content="The ABC game is a topic picker for the alphabet game, where two people take turns naming one thing for each letter from A to Z. Each topic sits on a duvet on a little bed: swipe it left to bin it or right to save it as a favourite, like a dating app, or tap the Bin and Save pillows, then mark favourites as played and rate them out of five sleeps. It also keeps a running score of who fell asleep first. Warm, dim, cosy night-time look in browns and ginger, with a fluffy ginger cat asleep on a wooden shelf beside a knitted pumpkin and two books; leave it alone for a while and the cat gets up, stretches, turns a circle and flops back to sleep.">
 <meta name="theme-color" content="#1a1310">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -64,23 +64,32 @@ header h1 small{display:block;font-size:.55em;color:var(--soft);font-weight:500;
 main{flex:1;width:100%;max-width:560px;margin:0 auto;padding:18px 16px calc(84px + env(safe-area-inset-bottom));overflow-y:auto}
 h2{font-size:25px;line-height:1.1;margin:2px 0 12px}
 .muted{color:var(--soft);font-size:15px;margin:8px 0}
-#v-swipe{display:flex;flex-direction:column;justify-content:center;height:100%;padding:14px 12px 0}
-.deck{position:relative;flex:1;min-height:230px;max-height:370px}
-.card{position:absolute;inset:0;background:linear-gradient(170deg,#30241d,#261c17);border:1px solid var(--line);border-radius:28px;padding:30px 28px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:16px;box-shadow:0 16px 44px #0007;transform:scale(.95) translateY(12px);user-select:none;-webkit-user-select:none}
+#v-swipe{display:flex;flex-direction:column;justify-content:center;height:100%;padding:10px 10px 0}
+.bed{flex:1;min-height:320px;max-height:470px;display:flex;flex-direction:column;background:linear-gradient(#3b2e26,#30251f);border-radius:26px 26px 30px 30px;padding:14px 12px 0;box-shadow:inset 0 2px 0 #4c3c31,0 14px 30px #0006}
+.pillows{display:flex;gap:12px;padding:0 6px}
+.pillow{position:relative;flex:1;height:78px;border:0;border-radius:42% 42% 40% 40%/50% 50% 46% 46%;background:radial-gradient(120% 90% at 50% 20%,#e2d3ba,#c9b696 70%,#b29e80);box-shadow:inset 0 -9px 14px #5b453033,inset 0 5px 8px #fff3,0 5px 10px #0006;font-weight:800;font-size:18px;padding-bottom:12px}
+.pillow::before{content:"";position:absolute;inset:7px;border:1.5px dashed #6b523a55;border-radius:inherit;pointer-events:none}
+.pillow:active{transform:scale(.96)}
+#bBin{color:#9a3f24}#bSave{color:#3f6130}
+.deck{position:relative;flex:1;min-height:220px;margin:-16px -4px 0;z-index:1}
+.card{position:absolute;inset:0 0 -6px;background:repeating-linear-gradient(45deg,#0000 0 44px,#2a160f38 44px 45.5px),repeating-linear-gradient(-45deg,#0000 0 44px,#2a160f38 44px 45.5px),linear-gradient(172deg,#7a4b3a,#5c382c);border-radius:20px 20px 30px 30px;padding:58px 28px 30px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:16px;box-shadow:inset 0 0 34px #2a160f88,inset 0 -10px 18px #0003,0 12px 26px #0008;transform:scale(.96) translateY(8px);user-select:none;-webkit-user-select:none;overflow:hidden}
+.card::before{content:"";position:absolute;left:0;right:0;top:0;height:36px;background:linear-gradient(#cdb99b,#b7a183);box-shadow:0 5px 9px #0006;border-radius:20px 20px 0 0}
+.card::after{content:"";position:absolute;left:0;right:0;top:30px;height:1.5px;background:repeating-linear-gradient(90deg,#6b523a88 0 6px,#0000 6px 11px)}
 .card.top{transform:none;touch-action:none;cursor:grab;transition:transform .2s}
 .cat{font-size:14px;font-weight:800;color:var(--acc)}
-.topic{font-size:clamp(32px,9vw,48px);line-height:1.1}
+.card .cat{color:var(--gold)}
+.topic{font-size:clamp(30px,8.6vw,46px);line-height:1.1}
+.card .topic{color:#f8ecd8;text-shadow:0 2px 6px #2a160fcc}
 .topic.sm{font-size:27px}
-.abc{display:flex;gap:4px;font-weight:800;font-size:13px;color:var(--soft);margin-top:2px}
-.abc span{width:20px;opacity:.55}.abc span:first-child{color:var(--acc);opacity:1}
-.stamp{position:absolute;top:22px;font-weight:800;font-size:19px;padding:4px 14px;border:3px solid;border-radius:12px;opacity:0;background:#1a1310cc}
-.stamp.no{right:22px;color:var(--no);transform:rotate(12deg)}
-.stamp.yes{left:22px;color:var(--ok);transform:rotate(-12deg)}
-#count{text-align:center;color:var(--soft);font-size:14px;margin:24px 0 0;min-height:21px}
-.acts{display:flex;justify-content:center;align-items:center;gap:16px;margin:18px 0 10px}
-.acts button{border-radius:999px;border:2px solid;background:var(--bg2);font-weight:800;min-height:60px;padding:0 30px;font-size:17px}
-#bBin{color:var(--no)}#bSave{color:var(--ok)}
-#bUndo{min-height:48px;padding:0 16px;font-size:14px;border:1px solid var(--line);color:var(--soft)}
+.abc{display:flex;gap:4px;font-weight:800;font-size:13px;color:#e0cbb3;margin-top:2px}
+.abc span{width:20px;opacity:.6}.abc span:first-child{color:var(--gold);opacity:1}
+.card .muted{color:#e6d3bd}
+.stamp{position:absolute;top:50px;font-weight:800;font-size:19px;padding:4px 14px;border:3px solid;border-radius:12px;opacity:0;background:#1a1310dd;z-index:1}
+.stamp.no{right:20px;color:var(--no);transform:rotate(12deg)}
+.stamp.yes{left:20px;color:var(--ok);transform:rotate(-12deg)}
+.acts{display:flex;justify-content:center;align-items:center;gap:14px;margin:26px 0 4px}
+#count{color:var(--soft);font-size:14px;margin:0}
+#bUndo{min-height:46px;padding:0 18px;font-size:14px;font-weight:800;border-radius:999px;background:var(--bg2);border:1px solid var(--line);color:var(--soft)}
 .swipehint{text-align:center;color:var(--soft);font-size:13px;margin:8px 0 12px}
 .list{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
 .list li{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:10px 8px 10px 16px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -199,10 +208,12 @@ nav i{font-style:normal;display:block;font-size:12px;font-weight:600;opacity:.8}
 
 <main>
 <section id="v-swipe">
+<div class="bed">
+<div class="pillows"><button class="pillow" id="bBin" data-a="bin">Bin</button><button class="pillow" id="bSave" data-a="save">Save</button></div>
 <div class="deck" id="deck"></div>
-<p id="count"></p>
-<div class="acts"><button id="bBin" data-a="bin">Bin</button><button id="bUndo" data-a="undo">Undo</button><button id="bSave" data-a="save">Save</button></div>
-<p class="swipehint">Swipe left to bin, right to save to favourites.</p>
+</div>
+<div class="acts"><button id="bUndo" data-a="undo">Undo</button><p id="count"></p></div>
+<p class="swipehint">Swipe the duvet left to bin, right to save to favourites.</p>
 </section>
 
 <section id="v-fav" hidden>
