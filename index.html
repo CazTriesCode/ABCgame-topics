@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>The ABC game</title>
-<meta name="claude:search" content="The ABC game is a topic picker for the alphabet game, where two people take turns naming one thing for each letter from A to Z. Each topic sits on a bee-print duvet on a little bed: swipe it left to bin it or right to save it as a favourite, like a dating app, or tap the Bin and Save pillows, then mark favourites as played and rate them out of five sleeps. It also keeps a running score of who fell asleep first. Warm, dim, cosy night-time look in browns and ginger, with a fluffy ginger cat asleep on a wooden shelf beside a knitted pumpkin and a row of books whose spines spell out the title; leave it alone for a while and the cat gets up, stretches, turns a circle and flops back to sleep.">
+<meta name="claude:search" content="The ABC game is a topic picker for the alphabet game, where two people take turns naming one thing for each letter from A to Z. Each topic sits on a bee-print duvet on a little bed: swipe it left to bin it or right to save it as a favourite, like a dating app, or tap the Bin and Save pillows, and a Filters tab under the shelf drops down a bookcase where each book switches a category on or off, then mark favourites as played and rate them out of five sleeps. It also keeps a running score of who fell asleep first. Warm, dim, cosy night-time look in browns and ginger, with a fluffy ginger cat asleep on a wooden shelf beside a knitted pumpkin and a row of books whose spines spell out the title; leave it alone for a while and the cat gets up, stretches, turns a circle and flops back to sleep.">
 <meta name="theme-color" content="#1a1310">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -21,7 +21,23 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 button:disabled{opacity:.35;cursor:default}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-header{max-width:560px;width:100%;margin:0 auto;padding:6px 12px 0;position:relative;z-index:2}
+header{max-width:560px;width:100%;margin:0 auto;padding:6px 12px 0;position:relative;z-index:4}
+.drop{position:absolute;left:12px;right:12px;top:100%;display:flex;flex-direction:column;align-items:flex-start;pointer-events:none}
+.drop>*{pointer-events:auto}
+.case{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s cubic-bezier(.3,.9,.3,1);width:100%;padding:0 6px}
+.case.open{grid-template-rows:1fr}
+.case-in{overflow:hidden;min-height:0;background:linear-gradient(#1d140f,#261a13);border-left:11px solid #6b4426;border-right:11px solid #5c3a20;box-shadow:0 16px 30px #000a}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:14px 8px 0;align-items:end}
+.row::after{content:"";grid-column:1/-1;height:11px;margin:0 -8px;background:repeating-linear-gradient(90deg,#0000 0 46px,#0002 46px 47px),linear-gradient(#8f603a,#6b4426 55%,#4b2f1a);box-shadow:0 6px 9px #0008,inset 0 1px 0 #b98455}
+.bk{position:relative;min-height:46px;border:0;border-radius:4px;padding:6px 20px;font-size:14.5px;font-weight:600;line-height:1.15;text-align:center;color:var(--i);background:linear-gradient(90deg,var(--b) 0 5px,#0000 5px calc(100% - 5px),var(--b) calc(100% - 5px)) 9px 0/calc(100% - 18px) 100% no-repeat,linear-gradient(#ffffff26,#0000 30%,#00000030),var(--c);box-shadow:0 2px 4px #0007;transition:filter .2s,opacity .2s,transform .2s}
+.bk[aria-pressed=false]{filter:grayscale(.85) brightness(.5);opacity:.75;transform:translateY(3px) scale(.97)}
+.case-foot .txt{white-space:nowrap;flex:none}
+.case-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 10px 12px;font-size:13px;color:var(--soft);border-bottom:11px solid #5c3a20}
+.tab{display:flex;align-items:center;gap:7px;margin-left:22px;min-height:36px;padding:2px 14px 4px;border:0;border-radius:0 0 12px 12px;background:linear-gradient(#5c3a20,#6f4728);color:#f3dfc4;font-size:14px;font-weight:600;box-shadow:0 6px 10px #0008,inset 0 -1px 0 #9a6a40}
+.tab svg{width:11px;height:8px;transition:transform .3s}
+.tab[aria-expanded=true] svg{transform:rotate(180deg)}
+#fcount{font-weight:400;opacity:.85}
+#scrim{position:fixed;inset:0;background:#0b0705b3;z-index:3}
 .shelf{display:flex;align-items:flex-end;padding:0 6px}
 header h1{font-size:clamp(23px,7vw,28px);line-height:1;padding-bottom:7px;white-space:nowrap;flex:none}
 header h1 small{display:block;font-size:.55em;color:var(--soft);font-weight:500;margin-bottom:2px}
@@ -60,10 +76,10 @@ header h1 small{display:block;font-size:.55em;color:var(--soft);font-weight:500;
 @keyframes zz{0%{opacity:0;transform:translate(0,6px) scale(.8)}35%{opacity:.9}100%{opacity:0;transform:translate(8px,-12px) scale(1.1)}}
 .breath{animation:br 4.5s ease-in-out infinite;transform-origin:50% 100%;transform-box:fill-box}
 @keyframes br{50%{transform:scaleY(1.035)}}
-main{flex:1;width:100%;max-width:560px;margin:0 auto;padding:18px 16px calc(84px + env(safe-area-inset-bottom));overflow-y:auto}
+main{flex:1;width:100%;max-width:560px;margin:0 auto;padding:22px 16px calc(84px + env(safe-area-inset-bottom));overflow-y:auto}
 h2{font-size:28px;line-height:1.15;margin:2px 0 12px}
 .muted{color:var(--soft);font-size:15px;margin:8px 0}
-#v-swipe{display:flex;flex-direction:column;justify-content:center;height:100%;padding:10px 10px 0}
+#v-swipe{display:flex;flex-direction:column;justify-content:center;height:100%;padding:28px 10px 0}
 .bed{flex:1;min-height:320px;max-height:470px;display:flex;flex-direction:column;background:linear-gradient(#3d404b,#31343e);border-radius:26px 26px 30px 30px;padding:14px 12px 0;box-shadow:inset 0 2px 0 #50535f,0 14px 30px #0006}
 .pillows{position:relative;display:flex;gap:16px;padding:13px 8px 0}
 .pillows::before,.pillows::after{content:"";position:absolute;top:0;height:74px;width:calc(50% - 6px);border-radius:15px 15px 12px 12px;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2230%22 height=%2252%22%3E%3Cpath d=%22M15 0v9M15 9L0 17.5M15 9l15 8.5M0 17.5v17M30 17.5v17M0 34.5L15 43M30 34.5L15 43M15 43v9%22 fill=%22none%22 stroke=%22%23dfe6f2%22 stroke-opacity=%22.55%22 stroke-width=%221.4%22/%3E%3C/svg%3E") 0 0/22px,linear-gradient(#939eb6,#7a86a0);box-shadow:inset 0 -8px 12px #2a304033,inset 0 3px 5px #fff2,0 4px 8px #0006}
@@ -214,7 +230,13 @@ nav i{font-style:normal;display:block;font-size:12px;font-weight:600;opacity:.8}
 <path d="M22 74q2-9 8-10 3 5-1 10z" fill="#8a9a3c"/>
 </g>
 </svg></div><div class="plank"></div>
+<div class="drop" id="drop">
+<div class="case" id="case"><div class="case-in"><div id="shelves"></div>
+<div class="case-foot"><span id="fnote"></span><button class="txt" data-a="allcats">Turn all on</button></div></div></div>
+<button class="tab" id="ftab" data-a="filters" aria-expanded="false" aria-controls="case">Filters<span id="fcount"></span><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+</div>
 </header>
+<div id="scrim" data-a="filters" hidden></div>
 
 <main>
 <section id="v-swipe">
@@ -244,10 +266,7 @@ nav i{font-style:normal;display:block;font-size:12px;font-weight:600;opacity:.8}
 </section>
 
 <section id="v-more" hidden>
-<h2>Categories</h2>
-<div class="chips" id="chips"></div>
-<p class="muted">Switch a category off to keep its topics out of the swipe pile.</p>
-<h2 style="margin-top:26px">Binned</h2>
+<h2>Binned</h2>
 <ul class="list" id="bins"></ul>
 <p class="muted" id="nobin">Nothing binned yet. Swipe left on a topic and it won't come up again.</p>
 <p class="muted" style="margin-top:26px">Everything is saved on this phone only.</p>
@@ -258,7 +277,7 @@ nav i{font-style:normal;display:block;font-size:12px;font-weight:600;opacity:.8}
 <button data-a="tab" data-v="swipe">Swipe<i id="n-swipe"></i></button>
 <button data-a="tab" data-v="fav">Favourites<i id="n-fav"></i></button>
 <button data-a="tab" data-v="done">Played<i id="n-done"></i></button>
-<button data-a="tab" data-v="more">More<i id="n-more"></i></button>
+<button data-a="tab" data-v="more">Bin<i id="n-more"></i></button>
 </div></nav>
 
 <div id="sheet" hidden><div>
@@ -320,7 +339,7 @@ const zs=(i,r,a='rate')=>[1,2,3,4,5].map(n=>`<button class="z${n<=r?' on':''}" d
 
 function renderDeck(){
   const d=deck(),el=$('deck');
-  if(!d.length)el.innerHTML=`<div class="card top" style="touch-action:auto;cursor:default"><div class="glass"><p class="topic sm">That's every topic sorted</p><p class="muted">Add your own in Favourites, or bring some back from the bin in More.</p></div></div>`;
+  if(!d.length)el.innerHTML=`<div class="card top" style="touch-action:auto;cursor:default"><div class="glass"><p class="topic sm">That's every topic sorted</p><p class="muted">Add your own in Favourites, switch more shelves on in Filters, or bring some back from the Bin tab.</p></div></div>`;
   else el.innerHTML=d.slice(0,2).reverse().map((t,i,a)=>`<div class="card${i===a.length-1?' top':''}"><span class="stamp no">Bin</span><span class="stamp yes">Save</span><div class="glass"><div class="cat">${esc(catOf(t))}</div><p class="topic">${esc(t)}</p><div class="abc" aria-hidden="true"><span>A</span><span>B</span><span>C</span><span>…</span><span>Z</span></div></div></div>`).join('');
   $('count').textContent=d.length?`${d.length} left to sort`:'';
   $('bBin').disabled=$('bSave').disabled=!d.length;$('bUndo').disabled=!undo.length;
@@ -353,13 +372,24 @@ function renderDone(){
   $('nodone').hidden=!!S.done.length;$('sorts').hidden=S.done.length<2;
   for(const b of $('sorts').children)b.setAttribute('aria-pressed',b.dataset.v===sort);
 }
+const BK=[['#b5573a','#e9c9a0','#f6e8d2'],['#d9a441','#7a4a16','#3b2408'],['#7f9a72','#f3e6cf','#1c2b16'],['#d8c8a8','#b5573a','#4a2f1c'],['#6b4a7a','#e8964a','#f6e8d2'],['#3f6f6c','#d9a441','#f6e8d2'],['#c9744f','#f3d3a0','#fff3e0'],['#6f8fae','#f3e6cf','#f6f1e6'],['#3d4c6e','#d9a441','#f6e8d2'],['#8a5a66','#f3d3a0','#fbeee0']];
+let fOpen=false;
+function renderFilters(){
+  let h='';for(let i=0;i<cats.length;i+=2)h+='<div class="row">'+[i,i+1].filter(k=>k<cats.length).map(k=>{const [c,b,ink]=BK[k%BK.length];return `<button class="bk" style="--c:${c};--b:${b};--i:${ink}" data-a="cat" data-i="${k}" aria-pressed="${S.cats.includes(cats[k])}">${esc(cats[k])}</button>`}).join('')+'</div>';
+  $('shelves').innerHTML=h;
+  const on=cats.filter(c=>S.cats.includes(c)).length;
+  $('fcount').textContent=on===cats.length?'':` · ${on} of ${cats.length}`;
+  $('fnote').textContent='Tap a book to switch its topics on or off.';
+  if(view!=='swipe')fOpen=false;
+  $('drop').hidden=view!=='swipe';$('case').classList.toggle('open',fOpen);$('scrim').hidden=!fOpen;$('ftab').setAttribute('aria-expanded',fOpen);
+  for(const b of $('case').querySelectorAll('button'))b.tabIndex=fOpen?0:-1;
+}
 function renderMore(){
-  $('chips').innerHTML=cats.map((c,i)=>`<button data-a="cat" data-i="${i}" aria-pressed="${S.cats.includes(c)}">${esc(c)}</button>`).join('');
   $('bins').innerHTML=S.bin.map((t,i)=>`<li><div><b>${esc(t)}</b><small>${esc(catOf(t))}</small></div><button class="txt" data-a="restore" data-i="${i}">Bring back</button></li>`).join('');
   $('nobin').hidden=!!S.bin.length;
 }
 function render(){
-  renderDeck();renderFav();renderDone();renderMore();if(!$('sheet').hidden)openSheet(sheetT);
+  renderDeck();renderFav();renderDone();renderMore();renderFilters();if(!$('sheet').hidden)openSheet(sheetT);
   for(const v of ['swipe','fav','done','more'])$('v-'+v).hidden=v!==view;
   for(const b of document.querySelectorAll('nav button'))b.dataset.v===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
   $('n-swipe').textContent=deck().length;$('n-fav').textContent=S.fav.length;$('n-done').textContent=S.done.length;$('n-more').textContent=S.bin.length?S.bin.length+' binned':' ';
@@ -369,7 +399,9 @@ function openSheet(t){sheetT=t;const i=S.done.findIndex(d=>d.t===t);if(i<0){$('s
 document.addEventListener('click',e=>{
   if(e.target.id==='sheet'){$('sheet').hidden=true;return}
   const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,i=+b.dataset.i;
-  if(a==='tab'){view=b.dataset.v;document.querySelector('main').scrollTop=0}
+  if(a==='tab'){view=b.dataset.v;fOpen=false;document.querySelector('main').scrollTop=0}
+  else if(a==='filters')fOpen=!fOpen;
+  else if(a==='allcats')S.cats=cats.slice();
   else if(a==='bin')return fling('bin');
   else if(a==='save')return fling('fav');
   else if(a==='undo'){const u=undo.pop();if(!u)return;S[u.type]=S[u.type].filter(t=>t!==u.t);order=[u.t,...order.filter(t=>t!==u.t)]}
@@ -387,7 +419,7 @@ document.addEventListener('click',e=>{
   persist();render();
 });
 $('addf').addEventListener('submit',e=>{e.preventDefault();const v=$('addi').value.trim();if(!v)return;$('addi').value='';if(!S.fav.includes(v)){S.bin=S.bin.filter(t=>t!==v);S.fav.unshift(v)}persist();render()});
-document.addEventListener('keydown',e=>{if(view!=='swipe'||e.target.tagName==='INPUT')return;if(e.key==='ArrowLeft')fling('bin');if(e.key==='ArrowRight')fling('fav')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&fOpen){fOpen=false;render();return}if(view!=='swipe'||fOpen||e.target.tagName==='INPUT')return;if(e.key==='ArrowLeft')fling('bin');if(e.key==='ArrowRight')fling('fav')});
 
 // the cat: after 30 seconds of nothing, it gets up, stretches, turns a circle and flops back down
 const cat=$('cat'),still=matchMedia('(prefers-reduced-motion:reduce)');
