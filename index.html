@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>The ABC game</title>
-<meta name="claude:search" content="The ABC game is a topic picker for the alphabet game, where two people take turns naming one thing for each letter from A to Z. Each topic sits on a bee-print duvet on a little bed: swipe it left to bin it or right to save it as a favourite, like a dating app, or tap the Bin and Save pillows, and a Filters tab under the shelf drops down a bookcase where each book switches a category on or off, then mark favourites as played and rate them out of five sleeps. It also keeps a running score of who fell asleep first. Warm, dim, cosy night-time look in browns and ginger, with a fluffy ginger cat asleep on a wooden shelf beside a knitted pumpkin and a row of books whose spines spell out the title; leave it alone for a while and the cat gets up, stretches, turns a circle and flops back to sleep.">
+<meta name="claude:search" content="The ABC game is a topic picker for the alphabet game, where two people take turns naming one thing for each letter from A to Z. Each topic sits on a bee-print duvet on a little bed: swipe it left to bin it or right to save it as a favourite, like a dating app, or tap the Bin and Save pillows, and a Filters tab under the shelf drops down a bookcase where each book switches a category on or off, then mark favourites as played and rate them out of five sleeps. The lists are shared, so two phones stay in step. It also keeps a running score of who fell asleep first. Warm, dim, cosy night-time look in browns and ginger, with a fluffy ginger cat asleep on a wooden shelf beside a knitted pumpkin and a row of books whose spines spell out the title; leave it alone for a while and the cat gets up, stretches, turns a circle and flops back to sleep.">
 <meta name="theme-color" content="#1a1310">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -273,6 +273,7 @@ nav i{font-style:normal;display:block;font-size:12px;font-weight:600;opacity:.8}
 <h2>Binned</h2>
 <ul class="list" id="bins"></ul>
 <p class="muted" id="nobin">Nothing binned yet. Swipe left on a topic and it won't come up again.</p>
+<p class="muted" id="sync" style="margin-top:26px"></p>
 </section>
 </main>
 
@@ -330,9 +331,83 @@ const score=()=>{const o={c:S.base.c||0,j:S.base.j||0};for(const d of S.done){o.
 const whos=(i,w,a='who')=>['c','j'].map(k=>`<button class="who" data-a="${a}" data-i="${i}" data-w="${k}" aria-pressed="${w===k}">${WHO[k]}</button>`).join('');
 function setWho(d,w){if(!d)return;const p=d.w;if(p)d[p]=Math.max(0,(d[p]||0)-1);if(p===w)d.w=null;else{d[w]=(d[w]||0)+1;d.w=w}}
 if(!Array.isArray(S.cats))S.cats=cats.slice();
-const persist=()=>save('abcState',S);
+const persist=()=>{save('abcState',S);syncOut()};
 
 let view='swipe',undo=[],busy=false,tonight=null,sheetT=null,sort='recent';
+
+// ---- shared list: one record per topic in a Firebase Realtime Database, so both phones see the same lists
+const DB=load('abcDB',null)||'https://abc-game-db565-default-rtdb.europe-west1.firebasedatabase.app';
+const kOf=t=>String(t).replace(/[^A-Za-z0-9]/g,c=>'_'+c.charCodeAt(0).toString(16)+'_').slice(0,700);
+const clean=o=>{const q={};for(const k of Object.keys(o||{}).sort())if(o[k]!==null&&o[k]!==undefined&&o[k]!=='')q[k]=o[k];return q};
+const sj=o=>JSON.stringify(clean(o));
+let R=load('abcR',{}),dirty=load('abcDirty',{}),baseDirty=load('abcBD',false),joined=load('abcJoined',false),M=null,online=false,es=null,dragging=false,pendingR=false,flushing=false;
+function setOnline(v){online=v;const el=$('sync');if(el)el.textContent=v?'Shared list connected.':'Offline. Changes stay on this phone until it reconnects.'}
+function derive(){
+  const now=Date.now(),o={};
+  S.bin.forEach((t,i)=>{const k=kOf(t),q=R[k];o[k]=clean({t,s:'bin',ba:q&&q.s==='bin'&&q.ba?q.ba:now-i})});
+  S.done.forEach((d,i)=>{const k=kOf(d.t),q=R[k],n=d.n||1;o[k]=clean({t:d.t,s:'done',r:d.r||0,d:d.d,n,c:d.c||0,j:d.j||0,w:d.w||null,da:q&&q.s==='done'&&(q.n||1)===n&&q.da?q.da:now-i})});
+  S.fav.forEach((t,i)=>{const k=kOf(t),q=R[k],fa=q&&q.fa?q.fa:now-i;if(o[k]&&o[k].s==='done')o[k]=clean(Object.assign(o[k],{f:1,fa}));else o[k]=clean({t,s:'fav',fa})});
+  return o;
+}
+function syncOut(){
+  if(!joined)return;
+  const n=derive();
+  for(const k of new Set(Object.keys(n).concat(Object.keys(R))))if(sj(n[k])!==sj(R[k]))dirty[k]=n[k]||null;
+  const b=(M&&M.base)||{};if((S.base.c||0)!==(b.c||0)||(S.base.j||0)!==(b.j||0))baseDirty=true;
+  R=n;save('abcR',R);save('abcDirty',dirty);save('abcBD',baseDirty);flush();
+}
+async function flush(){
+  if(flushing)return;const ks=Object.keys(dirty);if(!ks.length&&!baseDirty)return;flushing=true;
+  try{
+    if(ks.length){const body={};for(const k of ks)body[k]=dirty[k];
+      const q=await fetch(DB+'/abcgame/t.json',{method:'PATCH',body:JSON.stringify(body)});if(!q.ok)throw 0;
+      for(const k of ks)if(dirty[k]===body[k])delete dirty[k];save('abcDirty',dirty)}
+    if(baseDirty){const b={c:S.base.c||0,j:S.base.j||0};
+      const q=await fetch(DB+'/abcgame/base.json',{method:'PUT',body:JSON.stringify(b)});if(!q.ok)throw 0;
+      if(M)M.base=b;baseDirty=false;save('abcBD',false)}
+    setOnline(true);
+  }catch(e){setOnline(false)}
+  flushing=false;if(online&&Object.keys(dirty).length)flush();
+}
+function setPath(root,path,val){
+  const seg=String(path).split('/').filter(Boolean);if(!seg.length)return val&&typeof val==='object'?val:{};
+  let o=root;for(let i=0;i<seg.length-1;i++){if(!o[seg[i]]||typeof o[seg[i]]!=='object')o[seg[i]]={};o=o[seg[i]]}
+  const last=seg[seg.length-1];if(val===null||val===undefined)delete o[last];else o[last]=val;return root;
+}
+function onRemote(type,msg){
+  if(!msg)return;if(!M)M={};
+  if(type==='put')M=setPath(M,msg.path,msg.data);
+  else for(const k in (msg.data||{}))M=setPath(M,msg.path+'/'+k,msg.data[k]);
+  adopt();
+}
+function adopt(){
+  const T0=Object.assign({},M.t||{}),b=M.base||{};
+  if(!joined){ // first time this phone joins: add whatever it had saved already
+    const mine=derive();for(const k in mine)if(!T0[k]){T0[k]=mine[k];dirty[k]=mine[k]}
+    if((S.base.c||0)+(S.base.j||0)>0&&!(b.c||b.j))baseDirty=true;else S.base={c:b.c||0,j:b.j||0};
+    joined=true;save('abcJoined',true);
+  }else{
+    for(const k in dirty){if(dirty[k])T0[k]=dirty[k];else delete T0[k]}
+    if(!baseDirty)S.base={c:b.c||0,j:b.j||0};
+  }
+  const recs=Object.values(T0).filter(q=>q&&typeof q==='object'&&q.t);
+  S.bin=recs.filter(q=>q.s==='bin').sort((x,y)=>(y.ba||0)-(x.ba||0)).map(q=>q.t);
+  S.done=recs.filter(q=>q.s==='done').sort((x,y)=>(y.da||0)-(x.da||0)).map(q=>({t:q.t,r:q.r||0,d:q.d||today(),n:q.n||1,c:q.c||0,j:q.j||0,w:q.w||null}));
+  S.fav=recs.filter(q=>q.s==='fav'||(q.s==='done'&&q.f)).sort((x,y)=>(y.fa||0)-(x.fa||0)).map(q=>q.t);
+  R={};for(const q of recs)R[kOf(q.t)]=clean(q);
+  save('abcState',S);save('abcR',R);save('abcDirty',dirty);save('abcBD',baseDirty);
+  setOnline(true);flush();
+  if(dragging||busy)pendingR=true;else render();
+}
+function connect(){
+  try{if(es)es.close();es=new EventSource(DB+'/abcgame.json');
+    es.addEventListener('put',e=>{try{onRemote('put',JSON.parse(e.data))}catch(_){}});
+    es.addEventListener('patch',e=>{try{onRemote('patch',JSON.parse(e.data))}catch(_){}});
+    es.onerror=()=>setOnline(false);
+  }catch(e){setOnline(false)}
+}
+addEventListener('online',()=>{connect();flush()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(!es||es.readyState===2))connect()});
 const isDone=t=>S.done.some(d=>d.t===t);
 const deck=()=>order.filter(t=>S.cats.includes(catMap[t])&&!S.bin.includes(t)&&!S.fav.includes(t)&&!isDone(t));
 const today=()=>{const n=new Date(),p=x=>String(x).padStart(2,'0');return `${n.getFullYear()}-${p(n.getMonth()+1)}-${p(n.getDate())}`};
@@ -350,9 +425,9 @@ function renderDeck(){
 function bind(c){
   let x0=0,y0=0,dx=0,drag=false;
   const st=(y,n)=>{c.querySelector('.yes').style.opacity=y;c.querySelector('.no').style.opacity=n};
-  c.onpointerdown=e=>{if(busy)return;c.classList.remove('hint');drag=true;x0=e.clientX;y0=e.clientY;dx=0;try{c.setPointerCapture(e.pointerId)}catch(_){}c.style.transition='none'};
+  c.onpointerdown=e=>{if(busy)return;c.classList.remove('hint');drag=dragging=true;x0=e.clientX;y0=e.clientY;dx=0;try{c.setPointerCapture(e.pointerId)}catch(_){}c.style.transition='none'};
   c.onpointermove=e=>{if(!drag)return;dx=e.clientX-x0;const dy=e.clientY-y0;c.style.transform=`translate(${dx}px,${dy*.25}px) rotate(${dx/20}deg)`;st(Math.max(0,Math.min(1,dx/90)),Math.max(0,Math.min(1,-dx/90)))};
-  c.onpointerup=c.onpointercancel=()=>{if(!drag)return;drag=false;c.style.transition='';if(Math.abs(dx)>90)fling(dx>0?'fav':'bin');else{c.style.transform='';st(0,0)}};
+  c.onpointerup=c.onpointercancel=()=>{if(!drag)return;drag=dragging=false;c.style.transition='';if(Math.abs(dx)>90)fling(dx>0?'fav':'bin');else{c.style.transform='';st(0,0);if(pendingR){pendingR=false;render()}}};
 }
 let swiped=false;
 function nudge(){const c=$('deck').querySelector('.card.top');if(swiped||fOpen||view!=='swipe'||!c||!deck().length||still.matches)return;c.classList.add('hint');setTimeout(()=>c.classList.remove('hint'),2050)}
@@ -361,7 +436,7 @@ function fling(type){
   const d=deck(),c=$('deck').querySelector('.top');if(!d.length||!c||busy)return;busy=true;
   const s=type==='fav'?1:-1;c.style.transition='transform .26s ease-out';c.style.transform=`translate(${s*130}vw,0) rotate(${s*24}deg)`;
   c.querySelector(type==='fav'?'.yes':'.no').style.opacity=1;
-  setTimeout(()=>{const t=d[0];S[type].unshift(t);undo.push({t,type});persist();busy=false;render()},240);
+  setTimeout(()=>{const t=d[0];S[type].unshift(t);undo.push({t,type});busy=false;pendingR=false;persist();render()},240);
 }
 function renderFav(){
   const ti=S.fav.indexOf(tonight);
@@ -449,6 +524,7 @@ cat.addEventListener('click',catAct);
 idle();
 render();
 setTimeout(nudge,900);setTimeout(nudge,9000);
+setOnline(false);connect();
 }
 </script>
 </body>
