@@ -313,7 +313,7 @@ nav i{font-style:normal;display:block;font-size:12px;font-weight:600;opacity:.8}
 <div id="recap" hidden><div>
 <img id="recapImg" alt="Recap of the night's game">
 <div class="whos"><button class="pri" data-a="sharerecap">Share</button><button class="txt" data-a="closerecap">Close</button></div>
-<p class="muted" id="recapHint" hidden>Press and hold the picture to save it.</p>
+<p class="muted" id="recapHint" hidden style="text-align:center">Sharing isn't available here. Press and hold the picture to save or share it.</p>
 </div></div>
 
 <div id="ask" hidden><div>
@@ -546,32 +546,32 @@ function render(){
 // ---- nightly recap: a picture of the night's game that can be shared
 let recapBlob=null;
 function recapSVG(d){
-  const W=1080,H=1350,sc=score(),c=$('cat'),F="-apple-system,BlinkMacSystemFont,'SF Pro Display','Helvetica Neue',Arial,sans-serif";
+  const W=1080,c=$('cat'),F="-apple-system,BlinkMacSystemFont,'SF Pro Display','Helvetica Neue',Arial,sans-serif";
   const tx=(x,y,size,fill,str,w=700,extra='')=>`<text x="${x}" y="${y}" font-size="${size}" font-weight="${w}" fill="${fill}" text-anchor="middle" font-family="${F}" ${extra}>${esc(str)}</text>`;
   const [yy,mm,dd]=String(d.d).split('-').map(Number),date=new Date(yy,mm-1,dd).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
   const words=String(d.t).split(/\s+/),lines=[''];for(const w of words){const l=lines[lines.length-1];if(l&&(l+' '+w).length>17)lines.push(w);else lines[lines.length-1]=l?l+' '+w:w}
   const fs=lines.length>3?66:lines.length>2?78:92,lh=fs*1.14;
-  let y=392,o=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs><radialGradient id="bg" cx=".85" cy="0" r="1.1"><stop offset="0" stop-color="#3b2718"/><stop offset=".45" stop-color="#241812"/><stop offset="1" stop-color="#1a1310"/></radialGradient><linearGradient id="wd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f603a"/><stop offset=".55" stop-color="#6b4426"/><stop offset="1" stop-color="#4b2f1a"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#bg)"/>`;
+  let y=392,o=`<defs><radialGradient id="bg" cx=".85" cy="0" r="1.1"><stop offset="0" stop-color="#3b2718"/><stop offset=".45" stop-color="#241812"/><stop offset="1" stop-color="#1a1310"/></radialGradient><linearGradient id="wd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f603a"/><stop offset=".55" stop-color="#6b4426"/><stop offset="1" stop-color="#4b2f1a"/></linearGradient></defs>`;
   o+=`<svg x="70" y="52" width="940" height="209" viewBox="${c.getAttribute('viewBox')}">${c.querySelector('g').outerHTML}<g fill="none" stroke="#f2c26b" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="2.4" d="M92 26h9l-9 10h9"/><path stroke-width="2" d="M108 12h7l-7 8h7"/><path stroke-width="1.6" d="M122 2h5l-5 6h5"/></g>${$('p-sleep').innerHTML}${c.lastElementChild.outerHTML}</svg><rect x="46" y="259" width="988" height="30" rx="9" fill="url(#wd)"/><rect x="46" y="289" width="988" height="16" fill="#000" opacity=".22"/>`;
   o+=tx(540,y,36,'#b39f8c',date,500);y+=64+fs*.8;
   for(const l of lines){o+=tx(540,y,fs,'#f8ecd8',l,700,'letter-spacing="-1.5"');y+=lh}
   y+=34;const r=d.r||0;
   for(let i=0;i<5;i++)o+=`<g transform="translate(${540-345+i*138+9},${y}) scale(5)" fill="none" stroke="${i<r?'#f2c26b':'#5a483b'}" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="2.6" d="M3 11.5h8l-8 9.5h8"/><path stroke-width="2.1" d="M12.5 5.5h5.5l-5.5 6.5h5.5"/><path stroke-width="1.6" d="M18.8 1.6h3.6l-3.6 4.2h3.6"/></g>`;
   y+=196;
-  if(d.l){const k=AZ.indexOf(d.l);o+=tx(540,y,34,'#b39f8c','Got to',500);y+=92;
-    AZ.forEach((x,i)=>{const cx=85+i*36.4;if(i===k)o+=`<circle cx="${cx}" cy="${y-22}" r="33" fill="#f2c26b"/>`+tx(cx,y-6,44,'#2b1608',x,800);else o+=tx(cx,y-4,30,i<k?'#f2c26b':'#5a483b',x,700)});y+=128}
-  else y+=40;
-  if(d.w){o+=tx(540,y,44,'#efdcc3',`${WHO[d.w]} fell asleep first`,600);y+=66}
-  o+=tx(540,Math.max(y,H-86),34,'#b39f8c',`Carra ${sc.c}  ·  ${sc.j} Jordan`,500);
-  return o+'</svg>';
+  if(d.l){const k=AZ.indexOf(d.l);y+=58;
+    AZ.forEach((x,i)=>{const cx=85+i*36.4+(i<k?-13:i>k?13:0);if(i===k)o+=`<circle cx="${cx}" cy="${y-22}" r="33" fill="#f2c26b"/>`+tx(cx,y-6,44,'#2b1608',x,800);else o+=tx(cx,y-4,30,i<k?'#f2c26b':'#5a483b',x,700)});y+=124}
+  else y+=30;
+  if(d.w){o+=tx(540,y,44,'#efdcc3',`${WHO[d.w]} fell asleep first`,600);y+=40}
+  const HH=Math.round(y+70);
+  return {h:HH,svg:`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${HH}" viewBox="0 0 ${W} ${HH}"><rect width="${W}" height="${HH}" fill="#1a1310"/><rect width="${W}" height="${HH}" fill="url(#bg)"/>${o}</svg>`};
 }
 function openRecap(d){
   if(!d)return;
-  const img=new Image();
-  img.onload=()=>{const cv=document.createElement('canvas');cv.width=1080;cv.height=1350;cv.getContext('2d').drawImage(img,0,0,1080,1350);
+  const img=new Image(),rs=recapSVG(d);
+  img.onload=()=>{const cv=document.createElement('canvas');cv.width=1080;cv.height=rs.h;cv.getContext('2d').drawImage(img,0,0,1080,rs.h);
     try{$('recapImg').src=cv.toDataURL('image/png');cv.toBlob(b=>{recapBlob=b},'image/png')}catch(e){$('recapImg').src=img.src;recapBlob=null}
     $('recapHint').hidden=true;$('recap').hidden=false};
-  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(recapSVG(d));
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(rs.svg);
 }
 function shareRecap(){
   const hint=()=>{$('recapHint').hidden=false};
