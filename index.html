@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>The ABC game</title>
-<meta name="claude:search" content="The ABC game is a topic picker for the alphabet game, where two people take turns naming one thing for each letter from A to Z. Each topic sits on a bee-print duvet on a little bed: swipe it left to bin it or right to save it as a favourite, like a dating app, or tap the Bin and Save pillows, and a Filters tab under the shelf drops down a bookcase where each book switches a category on or off, then mark favourites as played and rate them out of five sleeps. Each played topic also records the letter reached, and an unfinished topic can be carried on the next night from where it stopped: the bed on the swipe page is shown unmade, with the duvet pulled back, until you continue the topic or mark it completed. The lists are shared between two phones, and Favourites is split into matches both people saved, mine and theirs. Any played topic can be turned into a shareable recap picture showing the rating and the letter reached. It also keeps a running score of who fell asleep first. Warm, dim, cosy night-time look in browns and ginger, with a fluffy ginger cat asleep on a wooden shelf beside a knitted pumpkin and a row of books whose spines spell out the title; leave it alone for a while and the cat gets up, stretches, turns a circle and flops back to sleep.">
+<meta name="claude:search" content="The ABC game is a topic picker for the alphabet game, where two people take turns naming one thing for each letter from A to Z. Each topic sits on a bee-print duvet on a little bed: swipe it left to bin it or right to save it as a favourite, like a dating app, or tap the Bin and Save pillows, and a Filters tab under the shelf drops down a bookcase where each book switches a category on or off, then mark favourites as played and rate them out of five sleeps. Each played topic also records the letter reached, and an unfinished topic can be carried on the next night from where it stopped: the bed on the swipe page is shown unmade, with the duvet pulled back, until you continue the topic or mark it completed. The lists are shared between two phones, and Favourites is split into matches both people saved, mine and theirs. Reaching Z sets off a small gold celebration and gives the topic an A to Z badge. Any played topic can be turned into a shareable recap picture showing the rating and the letter reached. It also keeps a running score of who fell asleep first. Warm, dim, cosy night-time look in browns and ginger, with a fluffy ginger cat asleep on a wooden shelf beside a knitted pumpkin and a row of books whose spines spell out the title; leave it alone for a while and the cat gets up, stretches, turns a circle and flops back to sleep.">
 <meta name="theme-color" content="#1a1310">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -26,6 +26,7 @@ header{max-width:560px;width:100%;margin:0 auto;padding:6px 12px 0;position:rela
 .drop>*{pointer-events:auto}
 .case{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s cubic-bezier(.3,.9,.3,1);width:100%;padding:0 6px}
 .case.open{grid-template-rows:1fr}
+.case.open .case-in{overflow-y:auto;max-height:calc(100dvh - 230px)}
 .case-in{overflow:hidden;min-height:0;background:linear-gradient(#1d140f,#261a13);border-left:11px solid #6b4426;border-right:11px solid #5c3a20;box-shadow:0 16px 30px #000a}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:14px 8px 0;align-items:end}
 .row::after{content:"";grid-column:1/-1;height:11px;margin:0 -8px;background:repeating-linear-gradient(90deg,#0000 0 46px,#0002 46px 47px),linear-gradient(#8f603a,#6b4426 55%,#4b2f1a);box-shadow:0 6px 9px #0008,inset 0 1px 0 #b98455}
@@ -164,6 +165,15 @@ nav div{display:flex;max-width:560px;margin:0 auto}
 nav button{flex:1;min-height:62px;border:0;background:transparent;color:var(--soft);font-weight:600;font-size:13px;line-height:1.25}
 nav button[aria-current=page]{color:var(--ink);box-shadow:inset 0 3px 0 var(--acc)}
 nav i{font-style:normal;display:block;font-size:12px;font-weight:600;opacity:.8}
+.az{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:999px;background:linear-gradient(135deg,#ffe08a,#f2c26b 55%,#d99a2b);color:#3b2408;font:700 12px/1.5 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;letter-spacing:0;vertical-align:middle;white-space:nowrap}
+h2 .az{font-size:13px;margin-left:10px}
+.list li.won{border-color:#b98a35;box-shadow:inset 0 0 0 1px #f2c26b33,0 0 18px #f2c26b1f}
+#party{position:fixed;inset:0;z-index:30;pointer-events:none;overflow:hidden}
+#party i{position:absolute;top:-8vh;display:block;animation:fall linear both}
+#party i svg{display:block;width:100%;height:100%;fill:none;stroke:var(--gold);stroke-linecap:round;stroke-linejoin:round}
+@keyframes fall{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(118vh) rotate(var(--r))}}
+#party b{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font:800 86px/1 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;letter-spacing:-.03em;color:#3b2408;background:linear-gradient(135deg,#fff0b8,#f2c26b 50%,#d99a2b);padding:18px 34px 22px;border-radius:34px;box-shadow:0 0 0 6px #f2c26b44,0 0 70px #f2c26b88,0 20px 50px #000a;animation:pop 3.6s cubic-bezier(.2,1.4,.4,1) both;white-space:nowrap}
+@keyframes pop{0%{transform:translate(-50%,-50%) scale(0) rotate(-12deg);opacity:0}14%{transform:translate(-50%,-50%) scale(1.08) rotate(3deg);opacity:1}22%,82%{transform:translate(-50%,-50%) scale(1) rotate(0);opacity:1}100%{transform:translate(-50%,-50%) scale(.9);opacity:0}}
 #recap{position:fixed;inset:0;background:#0c0806e6;display:flex;align-items:center;justify-content:center;z-index:8;padding:16px}
 #recap>div{display:grid;gap:14px;justify-items:center;max-width:520px}
 #recap img{max-width:100%;max-height:68vh;border-radius:18px;box-shadow:0 14px 40px #000a}
@@ -291,7 +301,7 @@ nav i{font-style:normal;display:block;font-size:12px;font-weight:600;opacity:.8}
 </section>
 
 <section id="v-done" hidden>
-<h2>Played</h2>
+<h2>Played<span class="az" id="azn" hidden></span></h2>
 <div class="score" id="score"></div>
 <div class="chips" id="sorts"><button data-a="sort" data-v="recent">Most recent</button><button data-a="sort" data-v="top">Top rated</button></div>
 <ul class="list" id="dones"></ul>
@@ -325,6 +335,8 @@ nav i{font-style:normal;display:block;font-size:12px;font-weight:600;opacity:.8}
 <div class="whos" style="margin-top:6px"><button class="pri" data-a="closesheet" style="min-width:130px">Done</button><button class="txt" id="sheetR" data-a="recap" style="min-height:50px;padding:0 18px">Share recap</button></div>
 </div></div>
 
+<div id="party" hidden aria-hidden="true"></div>
+
 <div id="recap" hidden><div>
 <img id="recapImg" alt="Recap of the night's game">
 <div class="whos"><button class="pri" data-a="sharerecap">Share</button><button class="txt" data-a="closerecap">Close</button></div>
@@ -348,7 +360,9 @@ const T={
 "Films, TV & music":"Films|TV shows|Film and TV characters|Disney characters|Cartoon characters|Villains|Songs|Musical instruments|Video games|Toys and games|Book titles|Book characters|Things in Harry Potter|Celebrities",
 "Sport & play":"Sports|Sports stars|Football teams|Things at a football match|Things in a gym|Games|Things you can ride|Things that go fast|Ways to travel|Car brands and models|Things you can throw|Things you can climb|Things you can win|Things you collect",
 "Silly & tricky":"Things you'd take to a desert island|Things in a haunted house|Things at a car boot sale|Things that are annoying|Things that are scary|Things that are overrated|Things that are cosy|Things that are magic|Things you can do in bed|Things that could be a dog's name|Things you'd buy with a million pounds|Things that break easily|Things that make a noise|Things that come in a box|Reasons to be late",
-"Words & brain":"Verbs|Adjectives|Words to describe a person|Long words|Body parts|Clothes and accessories|Things in science|Things in history|Inventions|Things you learn at school|Things you can count|Things you can share|Things that are wet|Things that are old-fashioned|Things you need a ticket for|Things you can hear at night",
+"Words & brain":"Verbs|Adjectives|Words to describe a person|Long words|Body parts|Clothes and accessories|Things in science|Things in history|Inventions|Things you learn at school|Things you can count|Things you can share|Things that are wet|Things that are old-fashioned|Things you need a ticket for|Things you can hear at night|Five-letter words|Compound words|Words with a double letter",
+"Wacky":"Mythical creatures and monsters|Things a dragon would hoard|Pirate things|Things in a wizard's tower|Things that would be terrible to sit on|Things on a spaceship|Things a fussy eater won't touch|Very British things|Very American things|Fictional places|Christmas things|Superheroes and comic characters",
+"Deep cuts":"Things in Star Wars|Pokémon|Shakespeare characters|Chemical elements|Rivers|Languages|Gods and legends|Capital cities|Car parts",
 };
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -373,6 +387,9 @@ const score=()=>{const o={c:S.base.c||0,j:S.base.j||0};for(const d of S.done){o.
 const whos=(i,w,a='who')=>['c','j'].map(k=>`<button class="who" data-a="${a}" data-i="${i}" data-w="${k}" aria-pressed="${w===k}">${WHO[k]}</button>`).join('');
 function setWho(d,w){if(!d)return;const p=d.w;if(p)d[p]=Math.max(0,(d[p]||0)-1);if(p===w)d.w=null;else{d[w]=(d[w]||0)+1;d.w=w}}
 if(!Array.isArray(S.cats))S.cats=cats.slice();
+// categories added since this phone last saved start switched on
+if(!Array.isArray(S.ck))S.ck=cats.slice(0,10);
+for(const c of cats)if(!S.ck.includes(c)){S.ck.push(c);if(!S.cats.includes(c))S.cats.push(c)}
 const persist=()=>{save('abcState',S);syncOut()};
 
 let view='swipe',undo=[],busy=false,tonight=null,sheetT=null,sort='recent';
@@ -536,12 +553,13 @@ function renderFav(){
 function renderDone(){
   let rows=S.done.map((d,i)=>({d,i}));
   if(sort==='top')rows.sort((a,b)=>(b.d.r||0)-(a.d.r||0));
-  $('dones').innerHTML=rows.map(({d,i})=>`<li><div><b>${esc(d.t)}</b><small>${esc(fmt(d.d))}${d.n>1?` · night ${d.n}`:''}</small></div>${unfinished(d)?`<button class="txt" data-a="cont" data-i="${i}">Carry on</button>`:`<button class="txt" data-a="again" data-i="${i}">Play again</button>`}<button class="x" data-a="recap" data-i="${i}" aria-label="Share recap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M7.5 7.5L12 3l4.5 4.5M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg></button><button class="x" data-a="undone" data-i="${i}" aria-label="Remove from played">×</button><div class="zs">${zs(i,d.r||0)}</div><div class="whos"><span>Asleep first:</span>${whos(i,d.w)}</div><label class="got">Got to<select data-a="letter" data-i="${i}">${letters(d.l)}</select></label></li>`).join('');
+  $('dones').innerHTML=rows.map(({d,i})=>`<li${d.l==='Z'?' class="won"':''}><div><b>${esc(d.t)}${d.l==='Z'?'<span class="az">A–Z</span>':''}</b><small>${esc(fmt(d.d))}${d.n>1?` · night ${d.n}`:''}</small></div>${d.l&&d.l!=='Z'?`<button class="txt" data-a="cont" data-i="${i}">Carry on</button>`:`<button class="txt" data-a="again" data-i="${i}">Play again</button>`}<button class="x" data-a="recap" data-i="${i}" aria-label="Share recap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M7.5 7.5L12 3l4.5 4.5M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg></button><button class="x" data-a="undone" data-i="${i}" aria-label="Remove from played">×</button><div class="zs">${zs(i,d.r||0)}</div><div class="whos"><span>Asleep first:</span>${whos(i,d.w)}</div><label class="got">Got to<select data-a="letter" data-i="${i}">${letters(d.l)}</select></label></li>`).join('');
   const sc=score();$('score').innerHTML=`<div class="cat">Fell asleep first</div><div class="sb"><div class="${sc.c>sc.j?'lead':''}"><b>${sc.c}</b><span>Carra</span></div><i>v</i><div class="${sc.j>sc.c?'lead':''}"><b>${sc.j}</b><span>Jordan</span></div></div>`;
+  const azc=S.done.filter(d=>d.l==='Z').length;$('azn').hidden=!azc;$('azn').textContent='A–Z × '+azc;
   $('nodone').hidden=!!S.done.length;$('sorts').hidden=S.done.length<2;
   for(const b of $('sorts').children)b.setAttribute('aria-pressed',b.dataset.v===sort);
 }
-const BK=[['#b5573a','#e9c9a0','#f6e8d2'],['#d9a441','#7a4a16','#3b2408'],['#7f9a72','#f3e6cf','#1c2b16'],['#d8c8a8','#b5573a','#4a2f1c'],['#6b4a7a','#e8964a','#f6e8d2'],['#3f6f6c','#d9a441','#f6e8d2'],['#c9744f','#f3d3a0','#fff3e0'],['#6f8fae','#f3e6cf','#f6f1e6'],['#3d4c6e','#d9a441','#f6e8d2'],['#8a5a66','#f3d3a0','#fbeee0']];
+const BK=[['#b5573a','#e9c9a0','#f6e8d2'],['#d9a441','#7a4a16','#3b2408'],['#7f9a72','#f3e6cf','#1c2b16'],['#d8c8a8','#b5573a','#4a2f1c'],['#6b4a7a','#e8964a','#f6e8d2'],['#3f6f6c','#d9a441','#f6e8d2'],['#c9744f','#f3d3a0','#fff3e0'],['#6f8fae','#f3e6cf','#f6f1e6'],['#3d4c6e','#d9a441','#f6e8d2'],['#8a5a66','#f3d3a0','#fbeee0'],['#a8324a','#f2c26b','#fbeee0'],['#2f5d7c','#e9c9a0','#f6f1e6']];
 let fOpen=false;
 function renderFilters(){
   let h='';for(let i=0;i<cats.length;i+=2)h+='<div class="row">'+[i,i+1].filter(k=>k<cats.length).map(k=>{const [c,b,ink]=BK[k%BK.length];return `<button class="bk" style="--c:${c};--b:${b};--i:${ink}" data-a="cat" data-i="${k}" aria-pressed="${S.cats.includes(cats[k])}">${esc(cats[k])}</button>`}).join('')+'</div>';
@@ -599,6 +617,15 @@ function shareRecap(){
     if(f&&navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(e=>{if(!e||e.name!=='AbortError')hint()});else hint();
   }catch(e){hint()}
 }
+// ---- a little party when a topic goes all the way to Z
+function celebrate(){
+  const el=$('party'),rnd=(a,b)=>a+Math.random()*(b-a),cols=['#f2c26b','#ffe08a','#e8964a','#f6e8d2','#8793ae'];
+  let h='<b>A–Z</b>';
+  if(!still.matches)for(let i=0;i<46;i++){const z=i%3===0,sz=z?rnd(22,40):rnd(7,13);
+    h+=`<i style="left:${rnd(0,96).toFixed(1)}%;width:${sz.toFixed(0)}px;height:${(z?sz:sz*1.6).toFixed(0)}px;--r:${rnd(-720,720).toFixed(0)}deg;animation-duration:${rnd(2.2,3.8).toFixed(2)}s;animation-delay:${rnd(0,1.1).toFixed(2)}s;${z?'':`background:${cols[i%cols.length]};border-radius:2px`}">${z?ZZ:''}</i>`}
+  el.innerHTML=h;el.hidden=false;clearTimeout(celebrate.t);celebrate.t=setTimeout(()=>{el.hidden=true;el.innerHTML=''},still.matches?2600:4700);
+  $('sheet').hidden=true;setTimeout(catAct,500);
+}
 function openSheet(t){sheetT=t;const i=S.done.findIndex(d=>d.t===t);if(i<0){$('sheet').hidden=true;return}$('sheetT').textContent=t;$('sheetZ').innerHTML=zs(i,S.done[i].r||0);$('sheetW').innerHTML=whos(i,S.done[i].w);$('sheetL').dataset.i=i;$('sheetR').dataset.i=i;$('sheetL').innerHTML=letters(S.done[i].l);$('sheet').hidden=false}
 
 document.addEventListener('click',e=>{
@@ -626,7 +653,7 @@ document.addEventListener('click',e=>{
   else if(a==='who')setWho(S.done[i],b.dataset.w);
   else if(a==='closesheet')$('sheet').hidden=true;
   else if(a==='finish'){if(S.done[i])S.done[i].fin=1}
-  else if(a==='cont'){const d=S.done.splice(i,1)[0];if(!d)return;if(!((d.n||1)>1&&d.pl===d.l&&!d.w)){d.d=today();d.n=(d.n||1)+1;d.pl=d.l;d.w=null}S.done.unshift(d);view='done';persist();render();return openSheet(d.t)}
+  else if(a==='cont'){const d=S.done.splice(i,1)[0];if(!d)return;d.fin=null;if(!((d.n||1)>1&&d.pl===d.l&&!d.w)){d.d=today();d.n=(d.n||1)+1;d.pl=d.l;d.w=null}S.done.unshift(d);view='done';persist();render();return openSheet(d.t)}
   else if(a==='again'){const t=S.done[i]?.t;if(t&&!S.fav.includes(t))S.fav.unshift(t);view='fav'}
   else if(a==='undone'){const d=S.done.splice(i,1)[0];if(d){S.base.c+=d.c||0;S.base.j+=d.j||0}}
   else if(a==='restore')S.bin.splice(i,1);
@@ -634,7 +661,7 @@ document.addEventListener('click',e=>{
   else if(a==='sort')sort=b.dataset.v;
   persist();render();
 });
-document.addEventListener('change',e=>{const el=e.target;if(el.dataset.a!=='letter')return;const d=S.done[+el.dataset.i];if(!d)return;d.l=el.value||null;persist();render()});
+document.addEventListener('change',e=>{const el=e.target;if(el.dataset.a!=='letter')return;const d=S.done[+el.dataset.i];if(!d)return;const was=d.l;d.l=el.value||null;persist();render();if(d.l==='Z'&&was!=='Z')celebrate()});
 $('addf').addEventListener('submit',e=>{e.preventDefault();const v=$('addi').value.trim();if(!v)return;$('addi').value='';if(!S.fav.includes(v)){S.bin=S.bin.filter(t=>t!==v);S.fav.unshift(v)}persist();render()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&fOpen){fOpen=false;render();return}if(view!=='swipe'||fOpen||e.target.tagName==='INPUT')return;if(e.key==='ArrowLeft')fling('bin');if(e.key==='ArrowRight')fling('fav')});
 
