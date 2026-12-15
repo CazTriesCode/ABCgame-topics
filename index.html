@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>The ABC game</title>
-<meta name="claude:search" content="The ABC game is a topic picker for the alphabet game, where two people take turns naming one thing for each letter from A to Z. Each topic sits on a bee-print duvet on a little bed: swipe it left to bin it or right to save it as a favourite, like a dating app, or tap the Bin and Save pillows, and a Filters tab under the shelf drops down a bookcase where each book switches a category on or off, then mark favourites as played and rate them out of five sleeps. Each played topic also records the letter reached. The lists are shared between two phones, and Favourites is split into matches both people saved, mine and theirs. It also keeps a running score of who fell asleep first. Warm, dim, cosy night-time look in browns and ginger, with a fluffy ginger cat asleep on a wooden shelf beside a knitted pumpkin and a row of books whose spines spell out the title; leave it alone for a while and the cat gets up, stretches, turns a circle and flops back to sleep.">
+<meta name="claude:search" content="The ABC game is a topic picker for the alphabet game, where two people take turns naming one thing for each letter from A to Z. Each topic sits on a bee-print duvet on a little bed: swipe it left to bin it or right to save it as a favourite, like a dating app, or tap the Bin and Save pillows, and a Filters tab under the shelf drops down a bookcase where each book switches a category on or off, then mark favourites as played and rate them out of five sleeps. Each played topic also records the letter reached. The lists are shared between two phones, and Favourites is split into matches both people saved, mine and theirs. Any played topic can be turned into a shareable recap picture showing the rating and the letter reached. It also keeps a running score of who fell asleep first. Warm, dim, cosy night-time look in browns and ginger, with a fluffy ginger cat asleep on a wooden shelf beside a knitted pumpkin and a row of books whose spines spell out the title; leave it alone for a while and the cat gets up, stretches, turns a circle and flops back to sleep.">
 <meta name="theme-color" content="#1a1310">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -150,6 +150,11 @@ nav div{display:flex;max-width:560px;margin:0 auto}
 nav button{flex:1;min-height:62px;border:0;background:transparent;color:var(--soft);font-weight:600;font-size:13px;line-height:1.25}
 nav button[aria-current=page]{color:var(--ink);box-shadow:inset 0 3px 0 var(--acc)}
 nav i{font-style:normal;display:block;font-size:12px;font-weight:600;opacity:.8}
+#recap{position:fixed;inset:0;background:#0c0806e6;display:flex;align-items:center;justify-content:center;z-index:8;padding:16px}
+#recap>div{display:grid;gap:14px;justify-items:center;max-width:520px}
+#recap img{max-width:100%;max-height:68vh;border-radius:18px;box-shadow:0 14px 40px #000a}
+#recap .whos{justify-content:center;flex:none}
+.x svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
 #sheet,#ask{position:fixed;inset:0;background:#0c0806cc;display:flex;align-items:flex-end;justify-content:center;z-index:5}
 #sheet>div,#ask>div{background:var(--bg2);border:1px solid var(--line);border-radius:26px 26px 0 0;padding:24px 20px calc(22px + env(safe-area-inset-bottom));width:100%;max-width:560px;text-align:center;display:grid;gap:10px;justify-items:center}
 #sheet .z{width:54px;height:56px}#sheet .z svg{width:40px;height:40px}
@@ -302,7 +307,13 @@ nav i{font-style:normal;display:block;font-size:12px;font-weight:600;opacity:.8}
 <p class="muted" style="margin:6px 0 0">Who fell asleep first?</p>
 <div class="whos" id="sheetW"></div>
 <label class="got">Letter you got to<select id="sheetL" data-a="letter"></select></label>
-<button class="pri" data-a="closesheet" style="margin-top:6px;min-width:160px">Done</button>
+<div class="whos" style="margin-top:6px"><button class="pri" data-a="closesheet" style="min-width:130px">Done</button><button class="txt" id="sheetR" data-a="recap" style="min-height:50px;padding:0 18px">Share recap</button></div>
+</div></div>
+
+<div id="recap" hidden><div>
+<img id="recapImg" alt="Recap of the night's game">
+<div class="whos"><button class="pri" data-a="sharerecap">Share</button><button class="txt" data-a="closerecap">Close</button></div>
+<p class="muted" id="recapHint" hidden>Press and hold the picture to save it.</p>
 </div></div>
 
 <div id="ask" hidden><div>
@@ -505,7 +516,7 @@ function renderFav(){
 function renderDone(){
   let rows=S.done.map((d,i)=>({d,i}));
   if(sort==='top')rows.sort((a,b)=>(b.d.r||0)-(a.d.r||0));
-  $('dones').innerHTML=rows.map(({d,i})=>`<li><div><b>${esc(d.t)}</b><small>${esc(fmt(d.d))}${d.n>1?` · played ${d.n} times`:''}</small></div><button class="txt" data-a="again" data-i="${i}">Play again</button><button class="x" data-a="undone" data-i="${i}" aria-label="Remove from played">×</button><div class="zs">${zs(i,d.r||0)}</div><div class="whos"><span>Asleep first:</span>${whos(i,d.w)}</div><label class="got">Got to<select data-a="letter" data-i="${i}">${letters(d.l)}</select></label></li>`).join('');
+  $('dones').innerHTML=rows.map(({d,i})=>`<li><div><b>${esc(d.t)}</b><small>${esc(fmt(d.d))}${d.n>1?` · played ${d.n} times`:''}</small></div><button class="txt" data-a="again" data-i="${i}">Play again</button><button class="x" data-a="recap" data-i="${i}" aria-label="Share recap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M7.5 7.5L12 3l4.5 4.5M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg></button><button class="x" data-a="undone" data-i="${i}" aria-label="Remove from played">×</button><div class="zs">${zs(i,d.r||0)}</div><div class="whos"><span>Asleep first:</span>${whos(i,d.w)}</div><label class="got">Got to<select data-a="letter" data-i="${i}">${letters(d.l)}</select></label></li>`).join('');
   const sc=score();$('score').innerHTML=`<div class="cat">Fell asleep first</div><div class="sb"><div class="${sc.c>sc.j?'lead':''}"><b>${sc.c}</b><span>Carra</span></div><i>v</i><div class="${sc.j>sc.c?'lead':''}"><b>${sc.j}</b><span>Jordan</span></div></div>`;
   $('nodone').hidden=!!S.done.length;$('sorts').hidden=S.done.length<2;
   for(const b of $('sorts').children)b.setAttribute('aria-pressed',b.dataset.v===sort);
@@ -532,7 +543,43 @@ function render(){
   for(const b of document.querySelectorAll('nav button'))b.dataset.v===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
   $('n-swipe').textContent=deck().length;$('n-fav').textContent=favSets().match.length;$('n-done').textContent=S.done.length;$('n-more').textContent=S.bin.length?S.bin.length+' binned':' ';
 }
-function openSheet(t){sheetT=t;const i=S.done.findIndex(d=>d.t===t);if(i<0){$('sheet').hidden=true;return}$('sheetT').textContent=t;$('sheetZ').innerHTML=zs(i,S.done[i].r||0);$('sheetW').innerHTML=whos(i,S.done[i].w);$('sheetL').dataset.i=i;$('sheetL').innerHTML=letters(S.done[i].l);$('sheet').hidden=false}
+// ---- nightly recap: a picture of the night's game that can be shared
+let recapBlob=null;
+function recapSVG(d){
+  const W=1080,H=1350,sc=score(),c=$('cat'),F="-apple-system,BlinkMacSystemFont,'SF Pro Display','Helvetica Neue',Arial,sans-serif";
+  const tx=(x,y,size,fill,str,w=700,extra='')=>`<text x="${x}" y="${y}" font-size="${size}" font-weight="${w}" fill="${fill}" text-anchor="middle" font-family="${F}" ${extra}>${esc(str)}</text>`;
+  const [yy,mm,dd]=String(d.d).split('-').map(Number),date=new Date(yy,mm-1,dd).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+  const words=String(d.t).split(/\s+/),lines=[''];for(const w of words){const l=lines[lines.length-1];if(l&&(l+' '+w).length>17)lines.push(w);else lines[lines.length-1]=l?l+' '+w:w}
+  const fs=lines.length>3?66:lines.length>2?78:92,lh=fs*1.14;
+  let y=392,o=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs><radialGradient id="bg" cx=".85" cy="0" r="1.1"><stop offset="0" stop-color="#3b2718"/><stop offset=".45" stop-color="#241812"/><stop offset="1" stop-color="#1a1310"/></radialGradient><linearGradient id="wd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f603a"/><stop offset=".55" stop-color="#6b4426"/><stop offset="1" stop-color="#4b2f1a"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#bg)"/>`;
+  o+=`<svg x="70" y="52" width="940" height="209" viewBox="${c.getAttribute('viewBox')}">${c.querySelector('g').outerHTML}<g fill="none" stroke="#f2c26b" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="2.4" d="M92 26h9l-9 10h9"/><path stroke-width="2" d="M108 12h7l-7 8h7"/><path stroke-width="1.6" d="M122 2h5l-5 6h5"/></g>${$('p-sleep').innerHTML}${c.lastElementChild.outerHTML}</svg><rect x="46" y="259" width="988" height="30" rx="9" fill="url(#wd)"/><rect x="46" y="289" width="988" height="16" fill="#000" opacity=".22"/>`;
+  o+=tx(540,y,36,'#b39f8c',date,500);y+=64+fs*.8;
+  for(const l of lines){o+=tx(540,y,fs,'#f8ecd8',l,700,'letter-spacing="-1.5"');y+=lh}
+  y+=34;const r=d.r||0;
+  for(let i=0;i<5;i++)o+=`<g transform="translate(${540-345+i*138+9},${y}) scale(5)" fill="none" stroke="${i<r?'#f2c26b':'#5a483b'}" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="2.6" d="M3 11.5h8l-8 9.5h8"/><path stroke-width="2.1" d="M12.5 5.5h5.5l-5.5 6.5h5.5"/><path stroke-width="1.6" d="M18.8 1.6h3.6l-3.6 4.2h3.6"/></g>`;
+  y+=196;
+  if(d.l){const k=AZ.indexOf(d.l);o+=tx(540,y,34,'#b39f8c','Got to',500);y+=92;
+    AZ.forEach((x,i)=>{const cx=85+i*36.4;if(i===k)o+=`<circle cx="${cx}" cy="${y-22}" r="33" fill="#f2c26b"/>`+tx(cx,y-6,44,'#2b1608',x,800);else o+=tx(cx,y-4,30,i<k?'#f2c26b':'#5a483b',x,700)});y+=128}
+  else y+=40;
+  if(d.w){o+=tx(540,y,44,'#efdcc3',`${WHO[d.w]} fell asleep first`,600);y+=66}
+  o+=tx(540,Math.max(y,H-86),34,'#b39f8c',`Carra ${sc.c}  ·  ${sc.j} Jordan`,500);
+  return o+'</svg>';
+}
+function openRecap(d){
+  if(!d)return;
+  const img=new Image();
+  img.onload=()=>{const cv=document.createElement('canvas');cv.width=1080;cv.height=1350;cv.getContext('2d').drawImage(img,0,0,1080,1350);
+    try{$('recapImg').src=cv.toDataURL('image/png');cv.toBlob(b=>{recapBlob=b},'image/png')}catch(e){$('recapImg').src=img.src;recapBlob=null}
+    $('recapHint').hidden=true;$('recap').hidden=false};
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(recapSVG(d));
+}
+function shareRecap(){
+  const hint=()=>{$('recapHint').hidden=false};
+  try{const f=recapBlob&&new File([recapBlob],'abc-game-recap.png',{type:'image/png'});
+    if(f&&navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(e=>{if(!e||e.name!=='AbortError')hint()});else hint();
+  }catch(e){hint()}
+}
+function openSheet(t){sheetT=t;const i=S.done.findIndex(d=>d.t===t);if(i<0){$('sheet').hidden=true;return}$('sheetT').textContent=t;$('sheetZ').innerHTML=zs(i,S.done[i].r||0);$('sheetW').innerHTML=whos(i,S.done[i].w);$('sheetL').dataset.i=i;$('sheetR').dataset.i=i;$('sheetL').innerHTML=letters(S.done[i].l);$('sheet').hidden=false}
 
 document.addEventListener('click',e=>{
   if(e.target.id==='sheet'){$('sheet').hidden=true;return}
@@ -545,6 +592,9 @@ document.addEventListener('click',e=>{
   else if(a==='save')return fling('fav');
   else if(a==='undo'){const u=undo.pop();if(!u)return;S[u.type]=S[u.type].filter(t=>t!==u.t);order=[u.t,...order.filter(t=>t!==u.t)]}
   else if(a==='letter')return;
+  else if(a==='recap'){$('sheet').hidden=true;openRecap(S.done[i]);return}
+  else if(a==='closerecap'){$('recap').hidden=true;return}
+  else if(a==='sharerecap'){shareRecap();return}
   else if(a==='iam'){me=b.dataset.w;save('abcWho',me);$('ask').hidden=true;favTab=null;if(joined)rebuild(R);save('abcState',S);render();connect();return}
   else if(a==='askwho'){$('ask').hidden=false;return}
   else if(a==='ftab')favTab=b.dataset.v;
