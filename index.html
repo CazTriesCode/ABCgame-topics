@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>The ABC game</title>
-<meta name="claude:search" content="The ABC game is a topic picker for the alphabet game, where two people take turns naming one thing for each letter from A to Z. Each topic sits on a bee-print duvet on a little bed: swipe it left to bin it or right to save it as a favourite, like a dating app, or tap the Bin and Save pillows, and a Filters tab under the shelf drops down a bookcase where each book switches a category on or off, then mark favourites as played and rate them out of five sleeps. Each played topic also records the letter reached. The lists are shared between two phones, and Favourites is split into matches both people saved, mine and theirs. Any played topic can be turned into a shareable recap picture showing the rating and the letter reached. It also keeps a running score of who fell asleep first. Warm, dim, cosy night-time look in browns and ginger, with a fluffy ginger cat asleep on a wooden shelf beside a knitted pumpkin and a row of books whose spines spell out the title; leave it alone for a while and the cat gets up, stretches, turns a circle and flops back to sleep.">
+<meta name="claude:search" content="The ABC game is a topic picker for the alphabet game, where two people take turns naming one thing for each letter from A to Z. Each topic sits on a bee-print duvet on a little bed: swipe it left to bin it or right to save it as a favourite, like a dating app, or tap the Bin and Save pillows, and a Filters tab under the shelf drops down a bookcase where each book switches a category on or off, then mark favourites as played and rate them out of five sleeps. Each played topic also records the letter reached, and an unfinished topic can be carried on the next night from where it stopped. The lists are shared between two phones, and Favourites is split into matches both people saved, mine and theirs. Any played topic can be turned into a shareable recap picture showing the rating and the letter reached. It also keeps a running score of who fell asleep first. Warm, dim, cosy night-time look in browns and ginger, with a fluffy ginger cat asleep on a wooden shelf beside a knitted pumpkin and a row of books whose spines spell out the title; leave it alone for a while and the cat gets up, stretches, turns a circle and flops back to sleep.">
 <meta name="theme-color" content="#1a1310">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -116,7 +116,7 @@ h2{font-size:28px;line-height:1.15;margin:2px 0 12px}
 .swipehint{text-align:center;color:var(--soft);font-size:13px;margin:8px 0 12px}
 .list{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
 .list li{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:10px 8px 10px 16px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.list li>div:first-child{flex:1 1 150px}
+.list li>div:first-child{flex:1 1 110px}
 .list b{display:block;font-weight:600;line-height:1.25}
 .list small{color:var(--soft);font-size:13px}
 .txt{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#1a131099;font-weight:600;font-size:14px}
@@ -267,6 +267,7 @@ nav i{font-style:normal;display:block;font-size:12px;font-weight:600;opacity:.8}
 
 <section id="v-fav" hidden>
 <h2>Favourites</h2>
+<div id="carry"></div>
 <div class="seg" id="ftabs"></div>
 <button class="pri wide" id="pick" data-a="pick">Pick one for tonight</button>
 <div id="tonight"></div>
@@ -386,7 +387,7 @@ function rebuild(T0){
   S.fav=recs.filter(q=>q['p'+m]==='f').sort(by('t'+m)).map(q=>q.t);
   S.ofav=recs.filter(q=>q['p'+o]==='f').sort(by('t'+o)).map(q=>q.t);
   S.bin=recs.filter(q=>q['p'+m]==='b'&&q.s!=='done').sort(by('t'+m)).map(q=>q.t);
-  S.done=recs.filter(q=>q.s==='done').sort(by('da')).map(q=>({t:q.t,r:q.r||0,d:q.d||today(),n:q.n||1,c:q.c||0,j:q.j||0,w:q.w||null,l:q.l||null}));
+  S.done=recs.filter(q=>q.s==='done').sort(by('da')).map(q=>({t:q.t,r:q.r||0,d:q.d||today(),n:q.n||1,c:q.c||0,j:q.j||0,w:q.w||null,l:q.l||null,pl:q.pl||null}));
 }
 function derive(){
   const now=Date.now(),m=me||'c',o=m==='j'?'c':'j',names={},out={};
@@ -399,7 +400,7 @@ function derive(){
     const rec={t};
     if(my){rec['p'+m]=my;rec['t'+m]=q['p'+m]===my&&q['t'+m]?q['t'+m]:now-Math.max(fi,bi)}
     if(their){rec['p'+o]=their;rec['t'+o]=q['t'+o]||now}
-    if(d){const n=d.n||1;Object.assign(rec,{s:'done',r:d.r||0,d:d.d,n,c:d.c||0,j:d.j||0,da:q.s==='done'&&(q.n||1)===n&&q.da?q.da:now});if(d.w)rec.w=d.w;if(d.l)rec.l=d.l}
+    if(d){const n=d.n||1;Object.assign(rec,{s:'done',r:d.r||0,d:d.d,n,c:d.c||0,j:d.j||0,da:q.s==='done'&&(q.n||1)===n&&q.da?q.da:now});if(d.w)rec.w=d.w;if(d.l)rec.l=d.l;if(d.pl)rec.pl=d.pl}
     out[k]=rec;
   }
   return out;
@@ -500,12 +501,15 @@ function fling(type){
 let favTab=null,favList=[];
 const AZ='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 const letters=l=>'<option value="">–</option>'+AZ.map(x=>`<option${x===l?' selected':''}>${x}</option>`).join('');
+const unfinished=d=>d&&d.l&&d.l!=='Z';
 function favSets(){const both=S.fav.filter(t=>S.ofav.includes(t));return {match:both,mine:S.fav.filter(t=>!S.ofav.includes(t)),theirs:S.ofav.filter(t=>!S.fav.includes(t))}}
 function renderFav(){
   const fs=favSets(),other=WHO[ot()];
   if(!favTab||!fs[favTab])favTab=fs.match.length?'match':fs.mine.length?'mine':fs.theirs.length?'theirs':'match';
   $('ftabs').innerHTML=[['match','Matches'],['mine','Mine'],['theirs',other+"'s"]].map(([k,n])=>`<button data-a="ftab" data-v="${k}" aria-pressed="${k===favTab}">${n}<i>${fs[k].length}</i></button>`).join('');
   favList=fs[favTab];
+  const ci=S.done.findIndex(unfinished),cd=S.done[ci];
+  $('carry').innerHTML=!cd?'':`<div class="pick" style="margin:0 0 16px"><div class="cat">Carry on from ${AZ[AZ.indexOf(cd.l)+1]}</div><p class="topic sm">${esc(cd.t)}</p><button class="pri" data-a="cont" data-i="${ci}">Played tonight</button></div>`;
   const pool=fs.match.length?fs.match:fs.mine.concat(fs.theirs);
   $('tonight').innerHTML=!pool.includes(tonight)?'':`<div class="pick"><div class="cat">Tonight's topic</div><p class="topic sm">${esc(tonight)}</p><button class="pri" data-a="playtonight">Mark as played</button></div>`;
   $('favs').innerHTML=favList.map((t,i)=>`<li><div><b>${esc(t)}</b><small>${esc(catOf(t))}</small></div>${favTab==='theirs'?`<button class="txt" data-a="savetoo" data-i="${i}">Save too</button>`:''}<button class="txt" data-a="played" data-i="${i}">Played</button>${favTab==='theirs'?'':`<button class="x" data-a="unfav" data-i="${i}" aria-label="Remove from my favourites">×</button>`}</li>`).join('');
@@ -516,7 +520,7 @@ function renderFav(){
 function renderDone(){
   let rows=S.done.map((d,i)=>({d,i}));
   if(sort==='top')rows.sort((a,b)=>(b.d.r||0)-(a.d.r||0));
-  $('dones').innerHTML=rows.map(({d,i})=>`<li><div><b>${esc(d.t)}</b><small>${esc(fmt(d.d))}${d.n>1?` · played ${d.n} times`:''}</small></div><button class="txt" data-a="again" data-i="${i}">Play again</button><button class="x" data-a="recap" data-i="${i}" aria-label="Share recap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M7.5 7.5L12 3l4.5 4.5M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg></button><button class="x" data-a="undone" data-i="${i}" aria-label="Remove from played">×</button><div class="zs">${zs(i,d.r||0)}</div><div class="whos"><span>Asleep first:</span>${whos(i,d.w)}</div><label class="got">Got to<select data-a="letter" data-i="${i}">${letters(d.l)}</select></label></li>`).join('');
+  $('dones').innerHTML=rows.map(({d,i})=>`<li><div><b>${esc(d.t)}</b><small>${esc(fmt(d.d))}${d.n>1?` · night ${d.n}`:''}</small></div>${unfinished(d)?`<button class="txt" data-a="cont" data-i="${i}">Carry on</button>`:`<button class="txt" data-a="again" data-i="${i}">Play again</button>`}<button class="x" data-a="recap" data-i="${i}" aria-label="Share recap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M7.5 7.5L12 3l4.5 4.5M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg></button><button class="x" data-a="undone" data-i="${i}" aria-label="Remove from played">×</button><div class="zs">${zs(i,d.r||0)}</div><div class="whos"><span>Asleep first:</span>${whos(i,d.w)}</div><label class="got">Got to<select data-a="letter" data-i="${i}">${letters(d.l)}</select></label></li>`).join('');
   const sc=score();$('score').innerHTML=`<div class="cat">Fell asleep first</div><div class="sb"><div class="${sc.c>sc.j?'lead':''}"><b>${sc.c}</b><span>Carra</span></div><i>v</i><div class="${sc.j>sc.c?'lead':''}"><b>${sc.j}</b><span>Jordan</span></div></div>`;
   $('nodone').hidden=!!S.done.length;$('sorts').hidden=S.done.length<2;
   for(const b of $('sorts').children)b.setAttribute('aria-pressed',b.dataset.v===sort);
@@ -553,13 +557,13 @@ function recapSVG(d){
   const fs=lines.length>3?66:lines.length>2?78:92,lh=fs*1.14;
   let y=392,o=`<defs><radialGradient id="bg" cx=".85" cy="0" r="1.1"><stop offset="0" stop-color="#3b2718"/><stop offset=".45" stop-color="#241812"/><stop offset="1" stop-color="#1a1310"/></radialGradient><linearGradient id="wd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f603a"/><stop offset=".55" stop-color="#6b4426"/><stop offset="1" stop-color="#4b2f1a"/></linearGradient></defs>`;
   o+=`<svg x="70" y="52" width="940" height="209" viewBox="${c.getAttribute('viewBox')}">${c.querySelector('g').outerHTML}<g fill="none" stroke="#f2c26b" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="2.4" d="M92 26h9l-9 10h9"/><path stroke-width="2" d="M108 12h7l-7 8h7"/><path stroke-width="1.6" d="M122 2h5l-5 6h5"/></g>${$('p-sleep').innerHTML}${c.lastElementChild.outerHTML}</svg><rect x="46" y="259" width="988" height="30" rx="9" fill="url(#wd)"/><rect x="46" y="289" width="988" height="16" fill="#000" opacity=".22"/>`;
-  o+=tx(540,y,36,'#b39f8c',date,500);y+=64+fs*.8;
+  o+=tx(540,y,36,'#b39f8c',date+(d.n>1&&d.pl?`  ·  night ${d.n}`:''),500);y+=64+fs*.8;
   for(const l of lines){o+=tx(540,y,fs,'#f8ecd8',l,700,'letter-spacing="-1.5"');y+=lh}
   y+=34;const r=d.r||0;
   for(let i=0;i<5;i++)o+=`<g transform="translate(${540-345+i*138+9},${y}) scale(5)" fill="none" stroke="${i<r?'#f2c26b':'#5a483b'}" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="2.6" d="M3 11.5h8l-8 9.5h8"/><path stroke-width="2.1" d="M12.5 5.5h5.5l-5.5 6.5h5.5"/><path stroke-width="1.6" d="M18.8 1.6h3.6l-3.6 4.2h3.6"/></g>`;
   y+=196;
-  if(d.l){const k=AZ.indexOf(d.l);y+=58;
-    AZ.forEach((x,i)=>{const cx=85+i*36.4+(i<k?-13:i>k?13:0);if(i===k)o+=`<circle cx="${cx}" cy="${y-22}" r="33" fill="#f2c26b"/>`+tx(cx,y-6,44,'#2b1608',x,800);else o+=tx(cx,y-4,30,i<k?'#f2c26b':'#5a483b',x,700)});y+=124}
+  if(d.l){const k=AZ.indexOf(d.l),pk=d.pl?AZ.indexOf(d.pl):-1;y+=58;
+    AZ.forEach((x,i)=>{const cx=85+i*36.4+(i<k?-13:i>k?13:0);if(i===k)o+=`<circle cx="${cx}" cy="${y-22}" r="33" fill="#f2c26b"/>`+tx(cx,y-6,44,'#2b1608',x,800);else o+=tx(cx,y-4,30,i<=pk&&pk<k?'#8f7340':i<k?'#f2c26b':'#5a483b',x,700)});y+=124}
   else y+=30;
   if(d.w){o+=tx(540,y,44,'#efdcc3',`${WHO[d.w]} fell asleep first`,600);y+=40}
   const HH=Math.round(y+70);
@@ -600,11 +604,12 @@ document.addEventListener('click',e=>{
   else if(a==='ftab')favTab=b.dataset.v;
   else if(a==='savetoo'){const t=favList[i];if(t&&!S.fav.includes(t)){S.bin=S.bin.filter(x=>x!==t);S.fav.unshift(t)}}
   else if(a==='pick'){const fs=favSets(),all=fs.match.length?fs.match:fs.mine.concat(fs.theirs),p=all.filter(t=>t!==tonight);tonight=(p.length?p:all)[Math.floor(Math.random()*(p.length||all.length))]}
-  else if(a==='played'||a==='playtonight'){const t=a==='played'?favList[i]:tonight;if(t==null)return;S.fav=S.fav.filter(x=>x!==t);S.ofav=S.ofav.filter(x=>x!==t);const k=S.done.findIndex(d=>d.t===t);let d;if(k>=0){d=S.done.splice(k,1)[0];d.d=today();d.n=(d.n||1)+1;d.w=null;d.l=null}else d={t,r:0,d:today(),n:1};S.done.unshift(d);if(tonight===t)tonight=null;persist();render();return openSheet(t)}
+  else if(a==='played'||a==='playtonight'){const t=a==='played'?favList[i]:tonight;if(t==null)return;S.fav=S.fav.filter(x=>x!==t);S.ofav=S.ofav.filter(x=>x!==t);const k=S.done.findIndex(d=>d.t===t);let d;if(k>=0){d=S.done.splice(k,1)[0];d.d=today();d.n=(d.n||1)+1;d.w=null;d.l=null;d.pl=null}else d={t,r:0,d:today(),n:1};S.done.unshift(d);if(tonight===t)tonight=null;persist();render();return openSheet(t)}
   else if(a==='unfav'){const t=favList[i];S.fav=S.fav.filter(x=>x!==t)}
   else if(a==='rate'){if(S.done[i])S.done[i].r=+b.dataset.r}
   else if(a==='who')setWho(S.done[i],b.dataset.w);
   else if(a==='closesheet')$('sheet').hidden=true;
+  else if(a==='cont'){const d=S.done.splice(i,1)[0];if(!d)return;d.d=today();d.n=(d.n||1)+1;d.pl=d.l;d.w=null;S.done.unshift(d);view='done';persist();render();return openSheet(d.t)}
   else if(a==='again'){const t=S.done[i]?.t;if(t&&!S.fav.includes(t))S.fav.unshift(t);view='fav'}
   else if(a==='undone'){const d=S.done.splice(i,1)[0];if(d){S.base.c+=d.c||0;S.base.j+=d.j||0}}
   else if(a==='restore')S.bin.splice(i,1);
